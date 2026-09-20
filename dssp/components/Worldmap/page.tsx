@@ -449,7 +449,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
 
       <Dialog header="Put your perspective on the map" visible={formVisible} onHide={closeForm} modal draggable={false} resizable={false} blockScroll closable={!pending} closeOnEscape={!pending} className={styles.dialog} maskClassName={styles.dialogMask}>
         <form onSubmit={submitProfile} className={styles.form}>
-          <p className={styles.formIntro}>Introduce yourself to a global community of researchers, students, and curious minds.</p>
+          <p className={styles.formIntro}>What are you exploring, and who would you like to connect with? A thoughtful question is a place to begin.</p>
           {coordinates && <div className={styles.locationPreview}><MapPin size={19} /><div><strong>Your selected location</strong><span>{coordinates[0].toFixed(4)}°, {coordinates[1].toFixed(4)}°</span></div><button type="button" disabled={pending} onClick={() => { closeForm(); setIsPlacing(true); }}>Change</button></div>}
           <div className={styles.formGrid}>
             <label>Full name <span>*</span><input name="name" autoComplete="name" required value={fullName} disabled={pending} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" /></label>
@@ -458,7 +458,8 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
             <label>LinkedIn <small>Optional</small><input name="linkedin" type="url" inputMode="url" value={linkedinLink} disabled={pending} onChange={(event) => setLinkedInLink(event.target.value)} placeholder="https://linkedin.com/in/…" /></label>
           </div>
           {research === 'Other' && <label>Your research area <span>*</span><input name="other-research" required value={otherResearch} disabled={pending} onChange={(event) => setOtherResearch(event.target.value)} placeholder="Tell us your field" /></label>}
-          <label>A little about you <span>*</span><textarea name="summary" required rows={4} value={summary} disabled={pending} onChange={(event) => setSummary(event.target.value)} placeholder="What are you studying, questioning, or working on?" /></label>
+          <label>A little about you <span>*</span><textarea name="summary" aria-describedby="profile-story-help" required rows={5} value={summary} disabled={pending} onChange={(event) => setSummary(event.target.value)} placeholder="I’m exploring… I can share… I’d like to connect with…" /></label>
+          <p id="profile-story-help" className={styles.formNote}>Share your affiliation if applicable, the communities or local contexts that inform your work, a project or teaching interest, and the expertise you can offer or collaboration you’re seeking.</p>
           <p className={styles.formNote}>Your profile, selected location, and account email will be visible to the community.</p>
           {formError && <p className={styles.formError} role="alert">{formError}</p>}
           <div className={styles.formActions}><button type="button" className={styles.secondaryButton} disabled={pending} onClick={closeForm}>Cancel</button><button type="submit" className={styles.primaryButton} disabled={pending}>{pending ? <LoaderCircle size={17} className={styles.spin} /> : <MapPin size={17} />}{pending ? 'Saving your profile…' : 'Add me to the map'}</button></div>

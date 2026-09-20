@@ -58,3 +58,24 @@
   .invitation { flex-direction: column; align-items: flex-start; padding: 29px 25px; margin-bottom: 40px; gap: 23px; }
 }
 @media (max-width: 380px) { .main { padding: 0 18px; } .hero h1 { font-size: 34px; } .person { flex-direction: column; gap: 17px; } .mission { padding: 25px; } }
+
+.mission { background: #244b38; border-color: #244b38; }
+.mission .eyebrow, .mission > svg { color: #bed0a5; }
+.mission h2 { color: #f7f7ef; }
+.missionFoot { color: #c2d3b3; border-color: #ffffff26; }
+.missionQuestions { list-style: none; margin: 25px 0 0; padding: 0; color: #e0e8d7; font-size: 14px; line-height: 1.65; }
+.missionQuestions li { padding: 12px 0; border-top: 1px solid #ffffff26; }
+.approach { display: grid; grid-template-columns: 1fr 1.3fr; gap: 65px; border-top: 1px solid #dce2d3; padding: 49px 0; }
+.approach h2 { font-size: 31px; line-height: 1.25; letter-spacing: -.04em; font-weight: 500; margin-top: 18px; }
+.approach h2 span { color: #75865d; }
+.approachCopy p { font-size: 15px; line-height: 1.9; color: #62715e; }
+.approachCopy p + p { margin-top: 18px; }
+.invitationActions { display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
+.secondaryLink { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #e3ecd8; font-size: 13px; }
+.secondaryLink:hover { text-decoration: underline; }
+@media (max-width: 950px) { .approach { gap: 35px; } }
+@media (max-width: 760px) {
+  .approach { grid-template-columns: 1fr; gap: 23px; padding: 36px 0; }
+  .approach h2 { font-size: 29px; }
+  .invitationActions { align-items: flex-start; }
+}

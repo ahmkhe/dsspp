@@ -7,12 +7,12 @@ export function HeroHighlightDemo() {
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
       <div className={styles.heroCopy}>
-        <p className={styles.eyebrow}><span /> Rooted in Pakistan. Connected globally.</p>
-        <h1 id="hero-heading">Local perspectives.<br /><span>Global connections.</span></h1>
+        <p className={styles.eyebrow}><span /> Rooted in Pakistan.</p>
+        <h1 id="hero-heading">Rethinking how<br /><span>knowledge is made.</span></h1>
         <p className={styles.heroDescription}>
-          Decolonizing Social Sciences in Pakistan.<br className={styles.desktopBreak} />{" "}
-          A shared space to discover researchers, exchange ideas, and bring local knowledge into a global conversation.
+          Decolonizing Social Sciences in Pakistan connects people asking whose ideas shape what we teach, what we research, and how we understand our societies.
         </p>
+        <p className={styles.heroSupporting}>Discover researchers, educators, students, and practitioners working with indigenous knowledge and local realities. Share your interests and find potential collaborators.</p>
         <div className={styles.heroActions}>
           <Link href="/login" className={styles.primaryButton}>
             Join the community <ArrowUpRight size={19} aria-hidden="true" />
@@ -23,7 +23,7 @@ export function HeroHighlightDemo() {
         </div>
         <div className={styles.heroNote}>
           <span className={styles.noteIcon}><Globe2 size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-          <p>Different disciplines. Shared curiosity.<br /><strong>Your perspective belongs here.</strong></p>
+          <p>For researchers, educators, students & practitioners.<br /><strong>A thoughtful question is a place to begin.</strong></p>
         </div>
       </div>
 
@@ -32,7 +32,7 @@ export function HeroHighlightDemo() {
           <span><span className={styles.liveDot} /> THE DSSP COMMUNITY</span>
           <Globe2 size={19} strokeWidth={1.4} aria-hidden="true" />
         </div>
-        <div className={styles.figureHeading}>Knowledge grows<br />when we connect.</div>
+        <div className={styles.figureHeading}>Local questions.<br />Connections across borders.</div>
         <div className={styles.mapIllustration} aria-hidden="true">
           <div className={styles.mapGrid} />
           <Image src="/world-outline.svg" alt="" width={1000} height={520} priority className={styles.worldOutline} />
@@ -52,7 +52,7 @@ export function HeroHighlightDemo() {
         </div>
         <div className={styles.mapCallout}>
           <span className={styles.calloutIcon}><MapPin size={21} strokeWidth={1.7} aria-hidden="true" /></span>
-          <div><strong>Every pin, a new perspective.</strong><p>Find the people behind the research.</p></div>
+          <div><strong>Find the person behind the question.</strong><p>Explore interests, expertise, and possibilities.</p></div>
           <ArrowUpRight size={20} aria-hidden="true" />
         </div>
         <figcaption className={styles.figureCaption}>
@@ -60,7 +60,7 @@ export function HeroHighlightDemo() {
           <Link href="/map">Discover the live map <ArrowRight size={14} aria-hidden="true" /></Link>
         </figcaption>
       </figure>
-      <a href="#how-it-works" className={styles.scrollHint}><ArrowDown size={14} aria-hidden="true" /> A little connection can go a long way</a>
+      <a href="#how-it-works" className={styles.scrollHint}><ArrowDown size={14} aria-hidden="true" /> See what connection can make possible</a>
     </section>
   );
 }
