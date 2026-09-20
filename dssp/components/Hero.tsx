@@ -60,7 +60,7 @@ export function HeroHighlightDemo() {
           <Link href="/map">Discover the live map <ArrowRight size={14} aria-hidden="true" /></Link>
         </figcaption>
       </figure>
-      <a href="#how-it-works" className={styles.scrollHint}><ArrowDown size={14} aria-hidden="true" /> See what connection can make possible</a>
+      <a href="#how-it-works" className={styles.scrollHint}><ArrowDown size={18} aria-hidden="true" /><span>See what connection can make possible</span></a>
     </section>
   );
 }
