@@ -7,7 +7,7 @@ import type { User } from "@supabase/supabase-js";
 const mocks = vi.hoisted(() => ({
   getMembers: vi.fn(), exists: vi.fn(), add: vi.fn(), remove: vi.fn(),
   flyTo: vi.fn(), removedMarkers: vi.fn(),
-  setData: vi.fn(), addSource: vi.fn(), addLayer: vi.fn(), queryFeatures: vi.fn(),
+  setFilter: vi.fn(), setData: vi.fn(), addSource: vi.fn(), addLayer: vi.fn(), queryFeatures: vi.fn(),
   clicks: new Set<(event: any) => void>(),
 }));
 vi.mock("@/components/Worldmap/getMapData", () => ({
@@ -28,6 +28,7 @@ vi.mock("mapbox-gl", () => {
     getSource() { return this.source; }
     addLayer(layer: unknown) { this.layer = layer; mocks.addLayer(layer); }
     getLayer() { return this.layer; }
+    setFilter = mocks.setFilter;
     queryRenderedFeatures = mocks.queryFeatures;
     on(event: string, listener: () => void) {
       if (event === "load") listener();
@@ -122,7 +123,31 @@ describe("community map interactions", () => {
     act(() => mocks.clicks.forEach((click) => click({ point: { x: 100, y: 100 } })));
     expect(screen.getByRole("heading", { name: "Bilal Historian" })).toBeTruthy();
     expect(mocks.addSource).toHaveBeenCalledTimes(1);
-    expect(mocks.addLayer).toHaveBeenCalledTimes(1);
+    expect(mocks.addLayer).toHaveBeenCalledTimes(3);
+  });
+
+  it("highlights the selected member above overlapping pins and clears it on returning to the list", async () => {
+    // The fixture members deliberately share coordinates.
+    await ready();
+    const sourceUpdates = mocks.setData.mock.calls.length;
+    const expectSelection = (index: number) => {
+      for (const layer of ["selected-member-halo", "selected-member-pin"]) {
+        const calls = mocks.setFilter.mock.calls.filter(([id]) => id === layer);
+        expect(calls.at(-1)?.[1]).toEqual(["==", ["get", "memberIndex"], index]);
+      }
+    };
+    expectSelection(-1);
+    fireEvent.click(screen.getByRole("button", { name: /Amina Researcher Sociology/ }));
+    expectSelection(0);
+    expect(mocks.addLayer.mock.calls.map(([layer]) => layer.id)).toEqual([
+      "community-member-pins", "selected-member-halo", "selected-member-pin",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Back to community" }));
+    expectSelection(-1);
+    fireEvent.click(screen.getByRole("button", { name: /Bilal Historian History/ }));
+    expectSelection(1);
+    expect(mocks.setData.mock.calls.length).toBe(sourceUpdates);
+    expect(mocks.addSource).toHaveBeenCalledTimes(1);
   });
 
   it("does not place a new pin when an existing member is clicked", async () => {

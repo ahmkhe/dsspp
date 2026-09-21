@@ -18,11 +18,14 @@ type Coordinate = [number, number];
 const MEMBER_PAGE_SIZE = 20;
 const MEMBER_SOURCE = 'community-members';
 const MEMBER_LAYER = 'community-member-pins';
+const SELECTED_HALO_LAYER = 'selected-member-halo';
+const SELECTED_PIN_LAYER = 'selected-member-pin';
 
 function memberFeaturesAt(instance: mapboxgl.Map, point: mapboxgl.Point) {
   if (!instance.getLayer(MEMBER_LAYER)) return [];
   // Preserve a generous touch target without creating a DOM element for every pin.
-  return instance.queryRenderedFeatures([[point.x - 14, point.y - 14], [point.x + 14, point.y + 14]], { layers: [MEMBER_LAYER] });
+  const layers = [SELECTED_PIN_LAYER, MEMBER_LAYER].filter((id) => instance.getLayer(id));
+  return instance.queryRenderedFeatures([[point.x - 14, point.y - 14], [point.x + 14, point.y + 14]], { layers });
 }
 
 function MemberAvatar({ member }: { member: Member }) {
@@ -259,6 +262,29 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
           'circle-stroke-color': '#ffffff',
         },
       });
+      // These layers draw above every ordinary pin, including pins at identical coordinates.
+      instance.addLayer({
+        id: SELECTED_HALO_LAYER, type: 'circle', source: MEMBER_SOURCE,
+        filter: ['==', ['get', 'memberIndex'], -1],
+        paint: {
+          'circle-radius': 22,
+          'circle-color': '#c76a35',
+          'circle-opacity': 0.18,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#a94b20',
+          'circle-stroke-opacity': 0.9,
+        },
+      });
+      instance.addLayer({
+        id: SELECTED_PIN_LAYER, type: 'circle', source: MEMBER_SOURCE,
+        filter: ['==', ['get', 'memberIndex'], -1],
+        paint: {
+          'circle-radius': 11,
+          'circle-color': '#c35423',
+          'circle-stroke-width': 3,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
     }
     const click = (event: mapboxgl.MapMouseEvent) => {
       const feature = memberFeaturesAt(instance, event.point)[0];
@@ -268,6 +294,17 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
     instance.on('click', click);
     return () => { instance.off('click', click); };
   }, [filteredMembers, members, mapReady, selectMember]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!mapReady || !instance) return;
+    const index = selected && hasCoordinates(selected) && filteredMembers.includes(selected)
+      ? members.indexOf(selected) : -1;
+    // Only change two filters on selection; avoid rebuilding the source or animating every frame.
+    const filter: mapboxgl.FilterSpecification = ['==', ['get', 'memberIndex'], index];
+    if (instance.getLayer(SELECTED_HALO_LAYER)) instance.setFilter(SELECTED_HALO_LAYER, filter);
+    if (instance.getLayer(SELECTED_PIN_LAYER)) instance.setFilter(SELECTED_PIN_LAYER, filter);
+  }, [selected, members, filteredMembers, mapReady]);
 
   const chooseLocation = useCallback((latitude: number, longitude: number) => {
     setCoordinates([latitude, ((longitude + 180) % 360 + 360) % 360 - 180]);
