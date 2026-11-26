@@ -135,6 +135,17 @@ describe("community map interactions", () => {
     expect(mocks.addLayer).toHaveBeenCalledTimes(4);
   });
 
+  it("wraps a longitude saved past the date line so that member still gets a pin", async () => {
+    mocks.getMembers.mockResolvedValue([researcher, { ...secondResearcher, user_location_x: 80.1372, user_location_y: 187.719 }]);
+    await ready();
+    expect(await screen.findByText(/people on the map/)).toBeTruthy();
+    expect(screen.getByText("2", { selector: "strong" })).toBeTruthy();
+    const data = mocks.setData.mock.lastCall?.[0] ?? mocks.addSource.mock.lastCall?.[1].data;
+    expect(data.features).toHaveLength(2);
+    expect(data.features[1].geometry.coordinates[0]).toBeCloseTo(-172.281, 3);
+    expect(data.features[1].geometry.coordinates[1]).toBe(80.1372);
+  });
+
   it("features Rabia Akhtar by default when she is on the map", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     const rabia = { ...researcher, full_name: "Dr. Rabia  Akhtar", user_research_tag: "Security Studies", email: "rabia@example.com", user_location_x: 31.4, user_location_y: 74.24 };

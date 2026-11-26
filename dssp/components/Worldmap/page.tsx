@@ -71,6 +71,20 @@ function memberSubtitle(member: Member) {
   return member.user_research_tag || member.user_occupation || 'DSSP community';
 }
 
+// Pins dropped after panning across the date line arrive with longitudes past ±180.
+// Mapbox draws those fine, but they are out of range, so bring them back into [-180, 180].
+function wrapLongitude(longitude: number) {
+  if (!Number.isFinite(longitude) || Math.abs(longitude) <= 180) return longitude;
+  return ((((longitude + 180) % 360) + 360) % 360) - 180;
+}
+
+function normalizeMembers(data: Member[]) {
+  return data.map((member) => {
+    const longitude = wrapLongitude(member.user_location_y);
+    return longitude === member.user_location_y ? member : { ...member, user_location_y: longitude };
+  });
+}
+
 function hasCoordinates(member: Member) {
   return Number.isFinite(member.user_location_x) && Number.isFinite(member.user_location_y)
     && Math.abs(member.user_location_x) <= 90 && Math.abs(member.user_location_y) <= 180;
@@ -133,7 +147,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
         authorized ? getUserDataExists() : Promise.resolve(false),
       ]);
       if (data === null) throw new Error('Unable to load profiles.');
-      setMembers(data);
+      setMembers(normalizeMembers(data));
       setHasMarker(exists);
     } catch {
       setDataError('We couldn’t load the community. Please try again.');
@@ -439,7 +453,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
     const click = (event: mapboxgl.MapMouseEvent) => {
       if (fromMarker(event)) return;
       if (memberFeaturesAt(instance, event.point).length) return;
-      chooseLocation(event.lngLat.lat, event.lngLat.lng);
+      chooseLocation(event.lngLat.lat, wrapLongitude(event.lngLat.lng));
     };
     instance.getCanvas().style.cursor = 'crosshair';
     instance.on('click', click);
@@ -503,7 +517,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
       // The existing action logs insert failures, so confirm the row exists before showing success.
       if (!exists) throw new Error('Profile was not saved.');
       setHasMarker(true);
-      if (data) setMembers(data);
+      if (data) setMembers(normalizeMembers(data));
       else setDataError('Your profile was saved, but the community list needs a refresh.');
       setFormVisible(false);
       setCoordinates(null);
@@ -527,7 +541,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
       setDeleteVisible(false);
       setNotice('Your pin has been removed. You can add a new one whenever you’re ready.');
       const data = await getAllMarkerUserData();
-      if (data) setMembers(data);
+      if (data) setMembers(normalizeMembers(data));
       else setDataError('Your pin was removed, but the community list needs a refresh.');
     } catch {
       setFormError('We couldn’t remove your pin. Please try again.');

@@ -13,7 +13,8 @@ export async function addData(full_name:string,user_location_x:number,user_locat
         id: String(user?.id),
         email: String(user?.email),
         user_location_x: user_location_x,
-        user_location_y:  user_location_y,
+        // Keep longitude within [-180, 180] even if the map reported a wrapped-around value.
+        user_location_y: Number.isFinite(user_location_y) && Math.abs(user_location_y) > 180 ? ((((user_location_y + 180) % 360) + 360) % 360) - 180 : user_location_y,
         user_occupation:  user_occupation,
         user_research_description: user_research_description,
         user_research_tag: user_research_tag,
