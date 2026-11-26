@@ -135,7 +135,17 @@ describe("community map interactions", () => {
     expect(mocks.addLayer).toHaveBeenCalledTimes(4);
   });
 
-  it("opens a random member's pin on first load while keeping the directory in view", async () => {
+  it("features Rabia Akhtar by default when she is on the map", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const rabia = { ...researcher, full_name: "Dr. Rabia  Akhtar", user_research_tag: "Security Studies", email: "rabia@example.com", user_location_x: 31.4, user_location_y: 74.24 };
+    mocks.getMembers.mockResolvedValue([researcher, secondResearcher, rabia]);
+    await ready();
+    expect(await screen.findByRole("group", { name: "Featured member: Dr. Rabia Akhtar" })).toBeTruthy();
+    expectSelection(2);
+    expect(mocks.flyTo).toHaveBeenCalledWith(expect.objectContaining({ center: [74.24, 31.4] }));
+  });
+
+  it("falls back to a random member's pin on first load while keeping the directory in view", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     mocks.getMembers.mockResolvedValue([{ ...researcher, user_location_x: Number.NaN }, secondResearcher]);
     await ready();

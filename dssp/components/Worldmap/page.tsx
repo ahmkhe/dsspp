@@ -76,6 +76,14 @@ function hasCoordinates(member: Member) {
     && Math.abs(member.user_location_x) <= 90 && Math.abs(member.user_location_y) <= 180;
 }
 
+// The member whose pin opens by default when someone first visits the map.
+const DEFAULT_FEATURED_NAME = 'rabia akhtar';
+
+function isDefaultFeatured(member: Member) {
+  const name = (member.full_name ?? '').toLowerCase().replace(/^dr\.?\s+/, '').replace(/\s+/g, ' ').trim();
+  return name === DEFAULT_FEATURED_NAME;
+}
+
 export default function Worldmap({ authorized }: { authorized: User | null }) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const sidebar = useRef<HTMLElement>(null);
@@ -372,13 +380,14 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
     return () => { instance.off('mousemove', move); instance.off('mouseout', leave); };
   }, [mapReady]);
 
-  // Open one random member's pin on arrival so the map starts with a person, not an empty globe.
+  // Open the default featured member's pin on arrival so the map starts with a person, not an empty
+  // globe. Falls back to a random member if that person isn't on the map.
   useEffect(() => {
     if (featuredPicked.current || !mapReady || loading || dataError || selected || isPlacing) return;
     const candidates = filteredMembers.filter(hasCoordinates);
     if (!candidates.length) return;
     featuredPicked.current = true;
-    const member = candidates[Math.floor(Math.random() * candidates.length)];
+    const member = candidates.find(isDefaultFeatured) ?? candidates[Math.floor(Math.random() * candidates.length)];
     setFeatured(member);
     // Push the pin below center so the card above it has room.
     map.current?.flyTo({ center: [member.user_location_y, member.user_location_x], zoom: 3, offset: [0, 110], speed: 0.7, curve: 1.4, essential: false });
