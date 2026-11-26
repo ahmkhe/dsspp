@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.className} ${inter.variable} ${fraunces.variable}`}>
       <body className="bg-background text-foreground">
-        <div className="min-h-screen flex flex-col items-center">
+        <div className="min-h-screen min-h-dvh flex flex-col items-center">
           {children}
         </div>
       </body>
