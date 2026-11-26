@@ -45,7 +45,8 @@ vi.mock("mapbox-gl", () => {
   }
   class Marker {
     element?: HTMLElement;
-    constructor(options?: { element?: HTMLElement }) { this.element = options?.element; }
+    // Like Mapbox, tag custom marker elements with the mapboxgl-marker class.
+    constructor(options?: { element?: HTMLElement }) { this.element = options?.element; this.element?.classList.add("mapboxgl-marker"); }
     setLngLat() { return this; }
     // Mount custom elements so callouts rendered into them are queryable.
     addTo() { if (this.element) document.body.appendChild(this.element); return this; }
@@ -154,6 +155,25 @@ describe("community map interactions", () => {
     expect(await screen.findByRole("group", { name: "Featured member: Dr. Rabia Akhtar" })).toBeTruthy();
     expectSelection(2);
     expect(mocks.flyTo).toHaveBeenCalledWith(expect.objectContaining({ center: [74.24, 31.4] }));
+  });
+
+  it("does not select the pin underneath when the featured card's button is clicked", async () => {
+    const rabia = { ...researcher, full_name: "Rabia Akhtar", user_research_tag: "Security Studies", email: "rabia@example.com" };
+    mocks.getMembers.mockResolvedValue([researcher, secondResearcher, rabia]);
+    await ready();
+    const card = await screen.findByRole("group", { name: "Featured member: Rabia Akhtar" });
+    const button = within(card).getByRole("button", { name: /View profile/ });
+    // The browser fixes an event's path when dispatch starts.
+    const path: Node[] = [];
+    for (let node: Node | null = button; node; node = node.parentNode) path.push(node);
+    // React handles the click first and swaps the card out, detaching the button...
+    fireEvent.click(button);
+    expect(button.isConnected).toBe(false);
+    // ...then Mapbox's container listener sees the same click, with a pin under the cursor.
+    mocks.queryFeatures.mockReturnValue([{ properties: { memberIndex: 0 } }]);
+    act(() => mocks.clicks.forEach((click) => click({ point: { x: 100, y: 100 }, originalEvent: { target: button, composedPath: () => path } })));
+    expect(screen.getByRole("heading", { name: "Rabia Akhtar" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Amina Researcher" })).toBeNull();
   });
 
   it("falls back to a random member's pin on first load while keeping the directory in view", async () => {

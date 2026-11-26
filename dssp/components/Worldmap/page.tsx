@@ -33,8 +33,14 @@ function memberFeaturesAt(instance: mapboxgl.Map, point: mapboxgl.Point) {
 }
 
 // Marker elements sit inside the map container, so clicks on them also reach map listeners.
+// Check the event's path rather than the target's current ancestors: React handles a click on a
+// callout button first and can unmount that button before Mapbox's container listener runs, and
+// a detached target no longer has the marker as an ancestor.
 function fromMarker(event: mapboxgl.MapMouseEvent) {
-  const target = event.originalEvent?.target;
+  const original = event.originalEvent;
+  const path = typeof original?.composedPath === 'function' ? original.composedPath() : [];
+  if (path.some((node) => node instanceof Element && node.classList.contains('mapboxgl-marker'))) return true;
+  const target = original?.target;
   return target instanceof Element && Boolean(target.closest('.mapboxgl-marker'));
 }
 
