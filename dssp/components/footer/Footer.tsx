@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import styles from "@/components/site.module.css";
+import classic from "@/components/site.module.css";
+import bold from "@/components/brand.module.css";
 
-export default function Footer() {
+export default function Footer({ variant = "classic" }: { variant?: "classic" | "bold" }) {
+  const styles = variant === "bold" ? bold : classic;
   return (
     <footer className={styles.footer}>
       <div className={styles.footerInner}>

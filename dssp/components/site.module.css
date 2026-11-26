@@ -40,70 +40,7 @@
 .navAbout { padding: 12px 0; font-size: 12px; font-weight: 600; color: #465647; }
 .navAbout:hover { color: #172e24; }
 .navExplore { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 44px; padding: 11px 17px; border-radius: 6px; background: #244b38; color: #fff; font-size: 12px; font-weight: 500; transition: background .2s; }
-.navExplore:hover, .primaryButton:hover { background: #34664c; }
-.hero { position: relative; display: grid; grid-template-columns: 1.03fr 1fr; align-items: center; gap: 45px; max-width: 1320px; margin: 0 auto; padding: 75px 40px 91px; }
-.eyebrow { display: flex; align-items: center; gap: 9px; color: #54694d; font-size: 10px; line-height: 1.7; font-weight: 650; letter-spacing: 1.55px; text-transform: uppercase; }
-.eyebrow > span { display: block; width: 6px; height: 6px; border-radius: 50%; background: #78954d; }
-.heroCopy h1 { margin: 23px 0 24px; font-size: clamp(38px, 4.35vw, 61px); font-weight: 550; letter-spacing: -2.7px; line-height: 1.08; }
-.heroCopy h1 > span, .sectionHeader h2 > span { color: #6b8055; }
-.heroDescription { max-width: 455px; color: #647064; font-size: 16px; line-height: 1.9; }
-.heroActions { margin-top: 31px; display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
-.primaryButton, .lightButton { display: inline-flex; align-items: center; justify-content: center; gap: 25px; padding: 16px 20px; border-radius: 6px; background: #244b38; color: #fff; font-size: 12px; font-weight: 550; line-height: 1.4; transition: background .2s; }
-.textButton { display: inline-flex; align-items: center; gap: 11px; padding: 12px 0; color: #304b36; font-size: 12px; font-weight: 600; }
-.textButton:hover { color: #6b8055; }
-.heroNote { margin-top: 37px; display: flex; align-items: center; gap: 12px; }
-.noteIcon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 39px; height: 39px; border: 1px solid #d9dfd1; border-radius: 50%; color: #627b52; }
-.heroNote p { color: #7a8276; font-size: 10px; line-height: 1.7; }
-.heroNote strong { font-weight: 500; color: #4e6247; }
-.networkFigure { position: relative; min-width: 0; padding: 23px 23px 17px; border: 1px solid #dce2d4; border-radius: 13px; overflow: hidden; background: #e9eee1; }
-.figureTopline { display: flex; align-items: center; justify-content: space-between; color: #46613e; }
-.figureTopline > span { display: inline-flex; align-items: center; gap: 7px; font-size: 8px; font-weight: 600; letter-spacing: 1.55px; }
-.liveDot { display: block; width: 5px; height: 5px; background: #567840; border-radius: 50%; }
-.figureHeading { position: relative; z-index: 1; margin-top: 26px; color: #35553d; font-size: 24px; font-weight: 500; line-height: 1.24; letter-spacing: -.7px; }
-.mapIllustration { position: relative; margin: -24px -60px -4px; aspect-ratio: 1.75; }
-.mapGrid { position: absolute; inset: -30px 15px 0; opacity: .65; background-image: linear-gradient(#afc09f30 1px, transparent 1px), linear-gradient(90deg, #afc09f30 1px, transparent 1px); background-size: 41px 41px; mask-image: radial-gradient(ellipse at center, black 15%, transparent 72%); }
-.worldOutline, .networkLines { position: absolute; top: 30px; width: 100%; height: auto; }
-.worldOutline { opacity: .9; }
-.networkLines { color: #48704e; }
-.pakistanLabel { position: absolute; display: flex; align-items: center; gap: 4px; top: 44%; left: 70%; padding: 6px 8px; border: 1px solid #d8e0cd; border-radius: 4px; color: #365c40; background: #f7f7ef; font-size: 9px; font-weight: 650; box-shadow: 0 3px 7px #26422e08; }
-.mapCallout { position: relative; display: flex; align-items: center; gap: 12px; padding: 15px 17px; border: 1px solid #dbe1d2; border-radius: 8px; background: #f7f8f0e8; box-shadow: 0 3px 6px #1e3c1c02; }
-.calloutIcon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 37px; height: 37px; border-radius: 50%; background: #e5eddd; color: #507446; }
-.mapCallout strong { display: block; font-size: 12px; font-weight: 600; line-height: 1.5; color: #385239; }
-.mapCallout p { margin-top: 3px; font-size: 10px; line-height: 1.5; color: #7c8772; }
-.mapCallout > svg { margin-left: auto; flex-shrink: 0; color: #739164; }
-.figureCaption { display: flex; justify-content: space-between; align-items: center; margin-top: 17px; gap: 10px; font-size: 8px; color: #819077; }
-.figureCaption a { display: inline-flex; align-items: center; gap: 6px; color: #506a45; }
-.scrollHint { position: absolute; bottom: 26px; left: 40px; display: inline-flex; align-items: center; gap: 10px; max-width: calc(100% - 80px); min-height: 44px; padding: 11px 16px; border: 1px solid #a7bd86; border-radius: 24px; background: #f7f7ef; color: #244f32; font-size: 14px; font-weight: 650; line-height: 1.45; box-shadow: 0 3px 12px #345b2512; }
-.scrollHint svg { flex-shrink: 0; }
-.scrollHint:hover { background: #f7f7ef; border-color: #789653; color: #163c25; }
-.disciplines { border-top: 1px solid #e0e4d8; border-bottom: 1px solid #e0e4d8; }
-.disciplinesInner { display: flex; align-items: center; gap: 52px; max-width: 1320px; margin: 0 auto; padding: 28px 40px; }
-.disciplinesInner > p { flex-shrink: 0; color: #85917b; font-size: 8px; font-weight: 550; letter-spacing: 1.4px; line-height: 1.8; }
-.disciplinesInner > p > strong { font-weight: 550; color: #536548; }
-.disciplineList { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 14px 20px; width: 100%; }
-.disciplineList > span { color: #66765b; font-size: 11px; font-weight: 500; }
-.disciplineList > a { display: inline-flex; align-items: center; gap: 4px; color: #879578; font-size: 11px; }
-.howSection { max-width: 1320px; margin: 0 auto; padding: 77px 40px 80px; scroll-margin-top: 24px; }
-.sectionHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: 45px; }
-.sectionHeader h2 { margin-top: 16px; font-size: clamp(28px, 3vw, 39px); font-weight: 500; letter-spacing: -1.6px; line-height: 1.17; }
-.sectionHeader > p { max-width: 290px; color: #68735f; font-size: 14px; line-height: 1.8; padding-bottom: 4px; }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 39px; border-top: 1px solid #dce2d4; }
-.step { padding: 27px 30px 4px 0; }
-.step + .step { margin-left: 30px; }
-.stepTop { display: flex; align-items: center; justify-content: space-between; color: #547341; }
-.stepTop > span { font-size: 10px; letter-spacing: 1px; color: #98a48a; }
-.step h3 { margin-top: 25px; font-size: 15px; font-weight: 550; letter-spacing: -.3px; line-height: 1.4; }
-.step > p { margin-top: 11px; color: #68735f; font-size: 14px; line-height: 1.85; }
-.mission { position: relative; max-width: 1240px; margin: 0 auto 72px; padding: 45px 50px; display: flex; justify-content: space-between; align-items: center; gap: 50px; overflow: hidden; border-radius: 10px; background: #214a36; }
-.mission::after { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; border: 1px solid #8eb16a1f; box-shadow: 0 0 0 40px #8eb16a0b, 0 0 0 80px #8eb16a09, 0 0 0 120px #8eb16a07; top: -70px; right: -210px; pointer-events: none; }
-.missionCopy, .missionAction { position: relative; z-index: 1; }
-.mission .eyebrow { color: #a0b38d; font-size: 8px; }
-.mission h2 { margin-top: 14px; color: #f4f5e8; font-size: 35px; font-weight: 450; line-height: 1.2; letter-spacing: -1.2px; }
-.missionCopy > p:last-child { margin-top: 17px; max-width: 420px; color: #bdcbb7; font-size: 14px; line-height: 1.9; }
-.missionAction { display: flex; align-items: center; flex-direction: column; gap: 18px; margin-right: 19px; flex-shrink: 0; }
-.lightButton { background: #edf1df; color: #28472e; }
-.lightButton:hover { background: #fff; }
-.missionLink { display: inline-flex; align-items: center; gap: 8px; color: #c7d3bb; font-size: 10px; }
+.navExplore:hover { background: #34664c; }
 .footer { z-index: 10; width: 100%; border-top: 1px solid #dce0d3; background: #f7f7ef; color: #172e24; }
 .footerInner { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1320px; margin: 0 auto; padding: 27px 40px; }
 .footerBrand { display: inline-block; font-size: 22px; font-weight: 700; letter-spacing: -1px; color: #264c36; }
@@ -112,52 +49,9 @@
 .footerMeta { text-align: right; }
 .footerMeta a { display: inline-flex; align-items: center; gap: 2px; color: #4e6843; }
 .footerMeta a:hover { text-decoration: underline; }
-@media (min-width: 1440px) {
-  .hero { padding-top: 93px; padding-bottom: 107px; }
-}
-@media (max-width: 1100px) {
-  .hero { gap: 28px; }
-  .heroCopy h1 { font-size: 43px; letter-spacing: -2px; }
-  .heroActions { gap: 18px; }
-  .primaryButton { gap: 13px; padding: 15px 17px; }
-  .figureHeading { font-size: 23px; }
-  .mapCallout { padding: 13px 11px; gap: 9px; }
-  .mapCallout strong { font-size: 10px; }
-  .mapCallout p { font-size: 9px; }
-  .mapCallout > svg { width: 16px; }
-  .disciplinesInner { gap: 30px; }
-  .disciplineList { justify-content: flex-start; }
-  .mission { margin-left: 40px; margin-right: 40px; }
-}
 @media (max-width: 800px) {
   .navInner { padding: 0 24px; }
   .brandDescriptor { display: none; }
-  .hero { grid-template-columns: 1fr; padding: 46px 24px 100px; gap: 37px; max-width: 640px; }
-  .heroCopy h1 { margin-top: 21px; font-size: clamp(40px, 7.7vw, 53px); letter-spacing: -2.2px; }
-  .heroDescription { max-width: 470px; }
-  .heroActions { gap: 24px; }
-  .heroNote { margin-top: 24px; }
-  .networkFigure { padding: 23px 23px 17px; }
-  .figureHeading { font-size: 25px; }
-  .mapIllustration { margin-top: -48px; aspect-ratio: 1.95; }
-  .mapCallout strong { font-size: 12px; }
-  .mapCallout p { font-size: 10px; }
-  .mapCallout { padding: 13px 17px; gap: 12px; }
-  .scrollHint { bottom: 20px; left: 24px; max-width: calc(100% - 48px); }
-  .disciplinesInner { padding: 24px; gap: 18px; flex-direction: column; align-items: flex-start; }
-  .disciplinesInner > p br { display: none; }
-  .disciplinesInner > p strong { margin-left: 5px; }
-  .disciplineList { gap: 13px 24px; }
-  .howSection { padding: 49px 24px 50px; }
-  .sectionHeader { gap: 22px; align-items: flex-start; }
-  .sectionHeader h2 { font-size: 31px; }
-  .sectionHeader > p { max-width: 230px; margin-top: 32px; }
-  .step { padding-right: 12px; }
-  .step + .step { margin-left: 17px; }
-  .step h3 { font-size: 14px; }
-  .mission { margin: 0 24px 44px; padding: 34px; gap: 30px; }
-  .mission h2 { font-size: 30px; }
-  .missionAction { margin-right: 0; }
   .footerInner { padding: 24px; }
 }
 @media (max-width: 540px) {
@@ -169,103 +63,15 @@
   .navAbout { font-size: 12px; }
   .navExplore { gap: 8px; padding: 10px 12px; font-size: 12px; }
   .navExplore svg { width: 14px; }
-  .hero { padding: 36px 20px 106px; gap: 30px; }
-  .eyebrow { font-size: 8px; letter-spacing: 1.15px; }
-  .heroCopy h1 { margin: 19px 0; font-size: clamp(35px, 9.3vw, 47px); letter-spacing: -1.65px; line-height: 1.09; }
-  .heroDescription { font-size: 14px; line-height: 1.85; }
-  .desktopBreak { display: none; }
-  .heroActions { margin-top: 25px; gap: 18px; }
-  .primaryButton { padding: 15px; font-size: 13px; gap: 12px; }
-  .textButton { gap: 7px; font-size: 13px; }
-  .heroNote { margin-top: 24px; }
-  .networkFigure { padding: 18px 17px 14px; border-radius: 10px; }
-  .figureHeading { margin-top: 23px; font-size: 23px; }
-  .figureTopline > span { font-size: 7px; }
-  .mapIllustration { margin: -19px -43px -4px; aspect-ratio: 1.85; }
-  .mapCallout { padding: 12px 10px; gap: 8px; }
-  .mapCallout strong { font-size: 10px; }
-  .mapCallout p { font-size: 8px; }
-  .calloutIcon { width: 32px; height: 32px; }
-  .calloutIcon svg { width: 18px; }
-  .figureCaption { font-size: 7px; margin-top: 13px; }
-  .scrollHint { left: 20px; max-width: calc(100% - 40px); font-size: 13px; }
-  .disciplinesInner { padding: 23px 20px; }
-  .disciplinesInner > p { font-size: 7px; letter-spacing: 1px; }
-  .disciplineList { gap: 11px 18px; }
-  .disciplineList > span, .disciplineList > a { font-size: 10px; }
-  .howSection { padding: 40px 20px 35px; }
-  .sectionHeader { flex-direction: column; gap: 13px; }
-  .sectionHeader h2 { margin-top: 12px; font-size: 30px; }
-  .sectionHeader > p { margin-top: 0; max-width: 300px; font-size: 14px; }
-  .steps { grid-template-columns: 1fr; margin-top: 25px; }
-  .step, .step + .step { margin: 0; padding: 25px 0; }
-  .step + .step { border-top: 1px solid #dce2d4; }
-  .step h3 { margin-top: 17px; font-size: 15px; }
-  .step > p { max-width: 340px; font-size: 14px; margin-top: 8px; }
-  .mission { margin: 0 20px 35px; padding: 29px 24px; flex-direction: column; align-items: flex-start; gap: 25px; }
-  .mission .eyebrow { font-size: 7px; letter-spacing: .9px; }
-  .mission h2 { font-size: 29px; }
-  .missionCopy > p:last-child { font-size: 14px; }
-  .missionAction { align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 17px; }
-  .lightButton { padding: 14px 16px; font-size: 13px; gap: 17px; }
-  .missionLink { font-size: 9px; }
   .footerInner { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 13px; }
   .footerMeta { text-align: left; }
   .footerInner p { margin-top: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .navExplore, .primaryButton, .lightButton { transition: none; }
+  .navExplore { transition: none; }
 }
 @media (max-width: 380px) {
   .navAboutSuffix { display: none; }
   .navLinks { gap: 12px; }
-}
-
-/* Mission and participation sections share the existing cream/green palette. */
-.heroSupporting { max-width: 465px; margin-top: 16px; color: #647064; font-size: 14px; line-height: 1.85; }
-.heroNote p { font-size: 11px; }
-.purpose { background: #214a36; color: #f7f7ef; }
-.purposeInner { max-width: 1320px; margin: 0 auto; padding: 64px 40px 28px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px 70px; }
-.purpose .eyebrow { color: #bdceaa; }
-.purpose h2 { margin-top: 21px; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.2; letter-spacing: -.045em; font-weight: 500; }
-.purpose h2 span { color: #c1d3a4; }
-.purposeCopy p { color: #d3dfc9; font-size: 15px; line-height: 1.9; }
-.purposeCopy p + p { margin-top: 15px; }
-.purposeCopy a { display: inline-flex; align-items: center; gap: 13px; min-height: 44px; margin-top: 17px; color: #f1f4e7; font-size: 13px; }
-.purposeCopy a:hover { text-decoration: underline; }
-.purposeFoot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 15px 40px; border-top: 1px solid #ffffff24; padding-top: 23px; color: #c1d3a4; font-size: 11px; letter-spacing: .02em; }
-.possibilities { max-width: 1320px; margin: 0 auto; padding: 75px 40px 0; }
-.possibilityGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 35px; }
-.possibilityCard { display: flex; flex-direction: column; padding: 29px 26px 23px; border: 1px solid #dce2d3; border-radius: 12px; background: #fcfcf7; }
-.possibilityCard:nth-child(2) { background: #edf1e4; }
-.possibilityTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #547341; }
-.possibilityTop span { font-size: 9px; font-weight: 600; letter-spacing: .1em; }
-.possibilityCard h3 { margin: 30px 0 15px; font-size: 23px; line-height: 1.25; letter-spacing: -.035em; font-weight: 500; }
-.possibilityCard p { margin-bottom: 27px; color: #64715b; font-size: 14px; line-height: 1.85; }
-.possibilityExample { margin-top: auto; border-top: 1px solid #dce2d3; padding-top: 17px; font-size: 11px; line-height: 1.6; color: #4e6843; }
-.connectionNote { margin-top: 20px; max-width: 750px; color: #64715b; font-size: 12px; line-height: 1.85; }
-@media (max-width: 800px) {
-  .purposeInner { padding: 42px 24px 26px; gap: 28px; grid-template-columns: 1fr; }
-  .purpose h2 { font-size: 38px; }
-  .purposeCopy { max-width: 580px; }
-  .purposeFoot { gap: 14px 25px; }
-  .possibilities { padding: 48px 24px 0; }
-  .possibilityGrid { grid-template-columns: 1fr; gap: 16px; }
-  .possibilityCard { padding: 25px; }
-  .possibilityCard h3 { margin-top: 20px; }
-  .possibilityCard p { margin-bottom: 20px; }
-}
-@media (max-width: 540px) {
-  .heroSupporting { font-size: 14px; margin-top: 13px; }
-  .heroNote p { font-size: 10px; }
-  .purposeInner { padding: 36px 20px 24px; }
-  .purpose h2 { font-size: 32px; }
-  .purposeFoot { flex-direction: column; gap: 12px; }
-  .possibilities { padding: 40px 20px 0; }
-  .possibilityGrid { margin-top: 26px; }
-  .possibilityCard h3 { font-size: 24px; }
-  .connectionNote { font-size: 12px; }
-}
-@media (max-width: 380px) {
   .navExplore { white-space: nowrap; font-size: 11px; gap: 6px; padding: 10px; }
 }

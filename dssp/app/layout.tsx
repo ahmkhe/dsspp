@@ -1,5 +1,5 @@
 import "./globals.css";
-import {Inter} from 'next/font/google';
+import {Fraunces, Inter} from 'next/font/google';
 const defaultUrl = 'https://www.dssp.app'
 
   export const metadata = {
@@ -10,7 +10,9 @@ const defaultUrl = 'https://www.dssp.app'
   };
   
 
-const inter = Inter({subsets:['latin']})
+const inter = Inter({subsets:['latin'], variable:'--font-sans'})
+// Editorial display face for headings on the landing and about pages.
+const fraunces = Fraunces({subsets:['latin'], style:['normal','italic'], axes:['opsz','SOFT'], variable:'--font-display'})
 
 export default function RootLayout({
   children,
@@ -18,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={`${inter.className} ${inter.variable} ${fraunces.variable}`}>
       <body className="bg-background text-foreground">
         <div className="min-h-screen flex flex-col items-center">
           {children}

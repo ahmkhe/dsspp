@@ -5,8 +5,11 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
 import { ArrowUpRight, BookOpen, Compass, MapPin, MessagesSquare, Users } from "lucide-react";
 import Nav from "@/components/nav/Nav";
-import Footer from "./footer/page";
-import styles from "@/components/site.module.css";
+import Footer from "@/components/footer/Footer";
+import brand from "@/components/brand.module.css";
+import styles from "@/components/home.module.css";
+
+const disciplines = ["Anthropology", "Sociology", "Political Science", "History", "Development Studies"];
 
 const steps = [
   { number: "01", icon: MapPin, title: "Introduce your work", description: "Add yourself to the map. Share your location, research interests, and the questions or projects you’re exploring. Include an affiliation in your introduction if you have one." },
@@ -15,76 +18,121 @@ const steps = [
 ];
 
 const possibilities = [
-  { icon: Users, label: "RESEARCH", title: "A question meets a collaborator.", text: "Find someone with complementary expertise, a shared interest, or a connection to the community you want to learn with.", example: "A starting point for joint research" },
-  { icon: BookOpen, label: "TEACHING", title: "A reading list finds new voices.", text: "Connect with educators exploring local scholarship, different languages, and perspectives missing from familiar course materials.", example: "A starting point for resource exchanges" },
-  { icon: MessagesSquare, label: "CONVERSATION", title: "A shared interest becomes a gathering.", text: "Discover people to approach about a reading group, a discussion, or an event built around a question that matters to you.", example: "A starting point for collective inquiry" },
-];
+  { icon: Users, tone: "forest", label: "Research", title: "A question meets a collaborator.", text: "Find someone with complementary expertise, a shared interest, or a connection to the community you want to learn with.", example: "A starting point for joint research" },
+  { icon: BookOpen, tone: "marigold", label: "Teaching", title: "A reading list finds new voices.", text: "Connect with educators exploring local scholarship, different languages, and perspectives missing from familiar course materials.", example: "A starting point for resource exchanges" },
+  { icon: MessagesSquare, tone: "light", label: "Conversation", title: "A shared interest becomes a gathering.", text: "Discover people to approach about a reading group, a discussion, or an event built around a question that matters to you.", example: "A starting point for collective inquiry" },
+] as const;
+
+const commitments = ["Develop concepts.", "Question inherited assumptions.", "Contribute original knowledge."];
 
 export default async function Index() {
   const supabase = await createClient();
   await supabase.auth.getUser();
 
   return (
-    <div className={styles.site}>
-      <Nav />
+    <div className={brand.theme}>
+      <Nav variant="bold" />
       <main id="main-content">
         <HeroHighlightDemo />
 
         <section className={styles.disciplines} aria-label="A community across disciplines">
-          <div className={styles.disciplinesInner}>
-            <p>MANY DISCIPLINES.<br /><strong>ONE OPEN CONVERSATION.</strong></p>
-            <div className={styles.disciplineList}>
-              {["Anthropology", "Sociology", "Political Science", "History", "Development Studies"].map((discipline) => (
-                <span key={discipline}>{discipline}</span>
-              ))}
-              <Link href="/map" aria-label="Explore all research disciplines">& more <ArrowUpRight size={14} aria-hidden="true" /></Link>
-            </div>
+          <div className={`${brand.container} ${styles.disciplinesInner}`}>
+            <p className={styles.disciplinesLabel}>Many disciplines.<br /><strong>One open conversation.</strong></p>
+            <ul className={styles.disciplineList}>
+              {disciplines.map((discipline) => <li key={discipline}>{discipline}</li>)}
+              <li><Link href="/map" aria-label="Explore all research disciplines">&amp; more <ArrowUpRight size={18} aria-hidden="true" /></Link></li>
+            </ul>
           </div>
         </section>
 
         <section className={styles.purpose} aria-labelledby="purpose-heading">
-          <div className={styles.purposeInner}>
-            <div><p className={styles.eyebrow}>OUR PURPOSE</p><h2 id="purpose-heading">Whose knowledge counts?<br /><span>Who gets to decide?</span></h2></div>
-            <div className={styles.purposeCopy}><p>The questions we ask, the theories we teach, and the evidence we recognize shape whose experiences become visible.</p><p>DSSP challenges colonial legacies in the social sciences by making space for research and teaching grounded in Pakistan’s histories, languages, communities, and lived experiences.</p><Link href="/about">Explore our mission <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-            <div className={styles.purposeFoot}><span>Develop concepts.</span><span>Question inherited assumptions.</span><span>Contribute original knowledge.</span></div>
+          <div className={`${brand.container} ${styles.purposeGrid}`}>
+            <div>
+              <p className={brand.eyebrow}>Our purpose</p>
+              <h2 id="purpose-heading" className={`${brand.display} ${styles.purposeHeading}`}>Whose knowledge counts? <em>Who gets to decide?</em></h2>
+            </div>
+            <div className={styles.purposeCopy}>
+              <p className={styles.lead}>The questions we ask, the theories we teach, and the evidence we recognize shape whose experiences become visible.</p>
+              <p>DSSP challenges colonial legacies in the social sciences by making space for research and teaching grounded in Pakistan’s histories, languages, communities, and lived experiences.</p>
+              <Link href="/about" className={brand.inlineLink}>Explore our mission <ArrowUpRight size={18} aria-hidden="true" /></Link>
+            </div>
+          </div>
+          <div className={brand.container}>
+            <ol className={styles.commitments}>
+              {commitments.map((item, index) => (
+                <li key={item}><span>0{index + 1}</span>{item}</li>
+              ))}
+            </ol>
           </div>
         </section>
 
         <section className={styles.possibilities} aria-labelledby="why-heading">
-          <div className={styles.sectionHeader}><div><p className={styles.eyebrow}>WHY JOIN DSSP?</p><h2 id="why-heading">Find people who can<br /><span>move your ideas forward.</span></h2></div><p>Make your work visible. Discover what others are exploring. Start a connection with a purpose.</p></div>
-          <div className={styles.possibilityGrid}>{possibilities.map(({ icon: Icon, label, title, text, example }) => <article className={styles.possibilityCard} key={label}><div className={styles.possibilityTop}><Icon size={25} strokeWidth={1.5} aria-hidden="true" /><span>{label}</span></div><h3>{title}</h3><p>{text}</p><span className={styles.possibilityExample}>{example}</span></article>)}</div>
-          <p className={styles.connectionNote}>The map helps you find one another. What comes next starts with a conversation through the contact details on a member’s profile.</p>
+          <div className={brand.container}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <p className={brand.eyebrow}>Why join DSSP?</p>
+                <h2 id="why-heading" className={brand.display}>Find people who can <em>move your ideas forward.</em></h2>
+              </div>
+              <p>Make your work visible. Discover what others are exploring. Start a connection with a purpose.</p>
+            </div>
+            <div className={styles.possibilityGrid}>
+              {possibilities.map(({ icon: Icon, tone, label, title, text, example }) => (
+                <article className={`${styles.possibilityCard} ${styles[tone]}`} key={label}>
+                  <div className={styles.possibilityTop}>
+                    <span className={styles.possibilityIcon}><Icon size={22} strokeWidth={1.8} aria-hidden="true" /></span>
+                    <span className={styles.possibilityLabel}>{label}</span>
+                  </div>
+                  <h3 className={brand.display}>{title}</h3>
+                  <p>{text}</p>
+                  <span className={styles.possibilityExample}>{example}</span>
+                </article>
+              ))}
+            </div>
+            <p className={styles.connectionNote}>The map helps you find one another. What comes next starts with a conversation through the contact details on a member’s profile.</p>
+          </div>
         </section>
 
-        <section id="how-it-works" className={styles.howSection} aria-labelledby="how-heading">
-          <div className={styles.sectionHeader}>
-            <div><p className={styles.eyebrow}>HOW TO PARTICIPATE</p><h2 id="how-heading">Your work. Your questions.<br /><span>Your place on the map.</span></h2></div>
-            <p>You don’t need a finished project. Bring an interest, an experience, or a question you want to develop.</p>
-          </div>
-          <div className={styles.steps}>
-            {steps.map(({ number, icon: Icon, title, description }) => (
-              <article className={styles.step} key={number}>
-                <div className={styles.stepTop}><Icon size={25} strokeWidth={1.5} aria-hidden="true" /><span>{number}</span></div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
+        <section id="how-it-works" className={`${styles.howSection} ${brand.onDark}`} aria-labelledby="how-heading">
+          <div className={brand.container}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <p className={brand.eyebrow}>How to participate</p>
+                <h2 id="how-heading" className={brand.display}>Your work. Your questions. <em>Your place on the map.</em></h2>
+              </div>
+              <p>You don’t need a finished project. Bring an interest, an experience, or a question you want to develop.</p>
+            </div>
+            <ol className={styles.steps}>
+              {steps.map(({ number, icon: Icon, title, description }) => (
+                <li className={styles.step} key={number}>
+                  <div className={styles.stepTop}>
+                    <span className={`${brand.display} ${styles.stepNumber}`}>{number}</span>
+                    <Icon size={26} strokeWidth={1.6} aria-hidden="true" />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section className={styles.mission} aria-labelledby="mission-heading">
-          <div className={styles.missionCopy}>
-            <p className={styles.eyebrow}>YOUR PERSPECTIVE BELONGS HERE</p>
-            <h2 id="mission-heading">Bring your questions.<br />Find your collaborators.</h2>
-            <p>Help build a community that expands whose knowledge shapes the social sciences.</p>
-          </div>
-          <div className={styles.missionAction}>
-            <Link href="/login" className={styles.lightButton}>Join the community <ArrowUpRight size={19} aria-hidden="true" /></Link>
-            <Link href="/map" className={styles.missionLink}>Explore the map <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <section className={styles.cta} aria-labelledby="mission-heading">
+          <div className={brand.container}>
+            <div className={styles.ctaPanel}>
+              <div className={styles.ctaCopy}>
+                <p className={styles.ctaEyebrow}>Your perspective belongs here</p>
+                <h2 id="mission-heading" className={brand.display}>Bring your questions. <em>Find your collaborators.</em></h2>
+                <p>Help build a community that expands whose knowledge shapes the social sciences.</p>
+              </div>
+              <div className={styles.ctaActions}>
+                <Link href="/login" className={`${brand.btn} ${brand.btnInk}`}>Join the community <ArrowUpRight size={19} aria-hidden="true" /></Link>
+                <Link href="/map" className={`${brand.btn} ${brand.btnOutline}`}>Explore the map <ArrowUpRight size={17} aria-hidden="true" /></Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer variant="bold" />
       <SpeedInsights />
       <Analytics />
     </div>

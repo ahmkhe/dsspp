@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import styles from "@/components/site.module.css";
+import classic from "@/components/site.module.css";
+import bold from "@/components/brand.module.css";
 
-export default function Nav() {
+type NavProps = {
+  /** "bold" is the high-contrast theme used on the landing and about pages; the map keeps "classic". */
+  variant?: "classic" | "bold";
+};
+
+export default function Nav({ variant = "classic" }: NavProps) {
+  const styles = variant === "bold" ? bold : classic;
   return (
     <nav className={styles.nav} aria-label="Main navigation">
       <div className={styles.navInner}>

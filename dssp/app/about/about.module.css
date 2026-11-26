@@ -1,81 +1,194 @@
-.page { width: 100%; min-height: 100vh; background: #f7f7ef; color: #172e24; -webkit-font-smoothing: antialiased; }
-.main { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
-.eyebrow { color: #667c53; font-size: 10px; font-weight: 650; letter-spacing: .14em; line-height: 1.8; }
-.hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 85px; align-items: center; padding: 78px 0 72px; }
-.hero h1 { font-size: clamp(37px, 4.1vw, 54px); line-height: 1.1; font-weight: 500; letter-spacing: -.045em; margin: 22px 0 25px; }
-.hero h1 span, .peopleIntro h2 span { color: #75865d; }
-.introduction { max-width: 520px; font-size: 16px; line-height: 1.9; color: #62715e; }
-.primaryLink { display: inline-flex; align-items: center; justify-content: center; gap: 22px; min-height: 48px; padding: 14px 19px; background: #244b38; color: white; border-radius: 7px; font-size: 13px; font-weight: 550; }
-.hero .primaryLink { margin-top: 28px; }
-.primaryLink:hover { background: #35634b; }
-.mission { position: relative; border: 1px solid #dae2cf; border-radius: 14px; padding: 35px; background: #eaf0e2; overflow: hidden; }
-.mission > svg { margin-bottom: 28px; color: #5e794b; }
-.mission h2 { font-size: 30px; letter-spacing: -.04em; line-height: 1.2; margin: 17px 0; font-weight: 500; }
-.mission > p:not(.eyebrow) { font-size: 14px; color: #667b59; line-height: 1.85; }
-.missionFoot { display: flex; gap: 8px; align-items: center; margin-top: 27px; padding-top: 20px; border-top: 1px solid #d4dec7; color: #627d50; font-size: 11px; }
-.principles { border-top: 1px solid #dce2d3; padding: 49px 0 60px; }
-.principles h2, .invitation h2 { margin-top: 15px; font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: -.04em; }
-.principleGrid { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-.principleTop { display: flex; align-items: center; justify-content: space-between; color: #668051; }
-.principleTop span { font-size: 11px; color: #89977a; }
-.principleGrid h3 { font-size: 17px; font-weight: 550; margin: 23px 0 12px; }
-.principleGrid p { font-size: 14px; line-height: 1.9; color: #6d7a63; }
-.people { display: grid; grid-template-columns: 1fr 1.4fr; gap: 75px; padding: 54px 0 66px; border-top: 1px solid #dce2d3; }
-.peopleIntro h2 { margin: 18px 0 21px; font-size: 35px; font-weight: 500; letter-spacing: -.045em; line-height: 1.17; }
-.peopleIntro > p:last-child { font-size: 14px; line-height: 1.9; color: #6d7a63; max-width: 330px; }
-.peopleCards { display: grid; gap: 17px; }
-.person { display: flex; align-items: flex-start; gap: 19px; padding: 26px; background: #fcfcf7; border: 1px solid #dce2d3; border-radius: 12px; }
-.profilePhoto { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #eaf0e0; object-fit: cover; }
-.role { color: #82916f; font-size: 9px; letter-spacing: .12em; font-weight: 650; }
-.person h3 { font-size: 20px; font-weight: 550; letter-spacing: -.025em; margin: 7px 0 11px; }
-.person h3 + p { font-size: 14px; line-height: 1.8; color: #6e7b65; }
-.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 22px; margin-top: 14px; }
-.contact a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 12px; color: #3c5c38; }
-.contact a:hover { text-decoration: underline; }
-.invitation { display: flex; justify-content: space-between; align-items: center; gap: 35px; padding: 35px 39px; margin-bottom: 65px; background: #244b38; border-radius: 12px; color: #f3f5ea; }
-.invitation .eyebrow { color: #b4c4a4; }
-.invitation p:last-child { margin-top: 14px; font-size: 14px; line-height: 1.8; color: #c0cdb5; }
-.invitation .primaryLink { background: #edf2df; color: #294b34; flex: none; }
-.invitation .primaryLink:hover { background: white; }
-.page a:focus-visible { outline: 3px solid #809c64; outline-offset: 4px; }
-@media (max-width: 950px) { .hero { gap: 35px; } .mission { padding: 28px; } .people { gap: 30px; grid-template-columns: 1fr 1.5fr; } .person { padding: 22px; gap: 14px; } }
-@media (max-width: 760px) {
-  .main { padding: 0 24px; }
-  .hero { grid-template-columns: 1fr; padding: 43px 0; gap: 32px; }
-  .hero h1 { font-size: 39px; margin: 18px 0 22px; }
-  .introduction { font-size: 15px; }
-  .mission { padding: 28px; }
-  .mission h2 { font-size: 29px; }
-  .principles { padding: 36px 0 39px; }
-  .principles h2, .invitation h2 { font-size: 29px; }
-  .principleGrid { grid-template-columns: 1fr; gap: 28px; margin-top: 30px; }
-  .principleGrid article + article { border-top: 1px solid #dce2d3; padding-top: 27px; }
-  .principleGrid h3 { margin-top: 17px; }
-  .people { grid-template-columns: 1fr; padding: 36px 0 42px; gap: 28px; }
-  .peopleIntro h2 { font-size: 32px; }
-  .peopleIntro > p:last-child { max-width: 500px; }
-  .person { padding: 23px 20px; }
-  .invitation { flex-direction: column; align-items: flex-start; padding: 29px 25px; margin-bottom: 40px; gap: 23px; }
-}
-@media (max-width: 380px) { .main { padding: 0 18px; } .hero h1 { font-size: 34px; } .person { flex-direction: column; gap: 17px; } .mission { padding: 25px; } }
+/* About page. Relies on the tokens defined by .theme in components/brand.module.css. */
 
-.mission { background: #244b38; border-color: #244b38; }
-.mission .eyebrow, .mission > svg { color: #bed0a5; }
-.mission h2 { color: #f7f7ef; }
-.missionFoot { color: #c2d3b3; border-color: #ffffff26; }
-.missionQuestions { list-style: none; margin: 25px 0 0; padding: 0; color: #e0e8d7; font-size: 14px; line-height: 1.65; }
-.missionQuestions li { padding: 12px 0; border-top: 1px solid #ffffff26; }
-.approach { display: grid; grid-template-columns: 1fr 1.3fr; gap: 65px; border-top: 1px solid #dce2d3; padding: 49px 0; }
-.approach h2 { font-size: 31px; line-height: 1.25; letter-spacing: -.04em; font-weight: 500; margin-top: 18px; }
-.approach h2 span { color: #75865d; }
-.approachCopy p { font-size: 15px; line-height: 1.9; color: #62715e; }
+/* ── Hero ── */
+.hero {
+  position: relative;
+  background:
+    radial-gradient(ellipse 55% 70% at 100% 0%, rgba(246, 178, 27, 0.16), transparent 60%),
+    var(--forest);
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: -160px;
+  bottom: -260px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 247, 238, 0.1);
+  box-shadow: 0 0 0 60px rgba(251, 247, 238, 0.025), 0 0 0 120px rgba(251, 247, 238, 0.02);
+  pointer-events: none;
+}
+.heroGrid { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; gap: 72px; align-items: center; padding-top: 88px; padding-bottom: 96px; }
+.heroCopy h1 { margin: 24px 0 34px; font-size: clamp(44px, 5.6vw, 78px); color: var(--on-dark); }
+
+.introduction { max-width: 540px; margin-bottom: 34px; font-size: 19px; line-height: 1.65; color: var(--on-dark-muted); }
+
+.questionsCard {
+  --focus: var(--forest-2);
+  position: relative;
+  padding: 34px 34px 28px;
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(251, 247, 238, 0.06);
+}
+.questionsTop { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cardEyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-2); }
+.globeBadge { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--marigold); color: var(--ink); flex-shrink: 0; }
+.questionsCard h2 { margin-top: 18px; font-size: clamp(30px, 3vw, 40px); line-height: 1.08; }
+.questionsCard h2 em { color: var(--forest-2); }
+.questionList { margin: 24px 0 0; padding: 0; list-style: none; }
+.questionList li { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 17px; font-weight: 550; line-height: 1.45; }
+.questionList span { flex-shrink: 0; font-size: 13px; font-weight: 800; color: var(--forest-2); letter-spacing: 0.04em; }
+.questionsFoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: 14px; font-weight: 650; color: var(--forest-2); }
+
+/* ── Approach ── */
+.approach { padding: 104px 0 96px; background: var(--paper); }
+.approachGrid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 72px; align-items: start; }
+.approach h2 { margin-top: 20px; font-size: clamp(36px, 4.2vw, 56px); }
+.approach h2 em { display: block; color: var(--forest-2); }
+.approachCopy { padding-top: 40px; }
+.approachCopy p { font-size: 17px; line-height: 1.75; color: var(--muted); }
 .approachCopy p + p { margin-top: 18px; }
-.invitationActions { display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0; }
-.secondaryLink { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #e3ecd8; font-size: 13px; }
-.secondaryLink:hover { text-decoration: underline; }
-@media (max-width: 950px) { .approach { gap: 35px; } }
-@media (max-width: 760px) {
-  .approach { grid-template-columns: 1fr; gap: 23px; padding: 36px 0; }
-  .approach h2 { font-size: 29px; }
-  .invitationActions { align-items: flex-start; }
+.approachCopy .lead {
+  padding-left: 22px;
+  border-left: 4px solid var(--marigold);
+  font-size: 21px;
+  line-height: 1.55;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ── Principles ── */
+.principles { padding: 96px 0; background: var(--paper-2); }
+.principles h2 { margin-top: 20px; font-size: clamp(36px, 4.2vw, 56px); }
+.principles h2 em { color: var(--forest-2); }
+.principleGrid { margin-top: 48px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.principle {
+  --accent: var(--forest);
+  --accent-fg: var(--on-dark);
+  position: relative;
+  padding: 30px 28px 32px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.principle::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: var(--accent); }
+.forest { --accent: var(--forest); }
+.marigold { --accent: var(--marigold); --accent-fg: var(--ink); }
+.ink { --accent: var(--ink); }
+.principleTop { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.principleIcon { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 14px; background: var(--accent); color: var(--accent-fg); }
+.principleNumber { font-size: 44px; line-height: 1; color: var(--line); color: rgba(10, 36, 25, 0.18); }
+.principle h3 { margin: 32px 0 12px; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.principle p { font-size: 16px; line-height: 1.7; color: var(--muted); }
+
+/* ── People ── */
+.people { padding: 104px 0; background: var(--paper); }
+.peopleGrid { display: grid; grid-template-columns: 1fr 1.35fr; gap: 72px; align-items: start; }
+.peopleIntro h2 { margin: 20px 0 22px; font-size: clamp(36px, 4.2vw, 56px); }
+.peopleIntro h2 em { display: block; color: var(--forest-2); }
+.peopleIntro > p:last-child { max-width: 380px; font-size: 17px; line-height: 1.75; color: var(--muted); }
+.peopleCards { display: grid; gap: 20px; }
+.person {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 30px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(10, 36, 25, 0.04);
+}
+.person:first-child { background: var(--ink); border-color: var(--ink); color: var(--on-dark); --focus: var(--marigold); }
+.profilePhoto { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--paper-2); box-shadow: 0 0 0 4px var(--marigold); }
+.personBody { min-width: 0; }
+.role { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--marigold-soft); color: var(--ink); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.person:first-child .role { background: var(--marigold); }
+.person h3 { margin: 12px 0 10px; font-size: 30px; line-height: 1.1; }
+.person h3 + p { font-size: 16px; line-height: 1.7; color: var(--muted); }
+.person:first-child h3 + p { color: var(--on-dark-muted); }
+.contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.contact a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 650; transition: background 0.18s, border-color 0.18s; }
+.contactPrimary { background: var(--forest); color: var(--on-dark); }
+.contactPrimary:hover { background: var(--forest-2); }
+.contactSecondary { border: 1.5px solid var(--line); }
+.contactSecondary:hover { border-color: var(--ink); }
+.person:first-child .contactPrimary { background: var(--marigold); color: var(--ink); }
+.person:first-child .contactPrimary:hover { background: var(--marigold-2); }
+.person:first-child .contactSecondary { border-color: var(--line-dark); }
+.person:first-child .contactSecondary:hover { border-color: var(--on-dark); }
+
+/* ── Invitation ── */
+.invitation { padding: 0 0 104px; background: var(--paper); }
+.invitationPanel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 64px;
+  border-radius: 32px;
+  background: var(--marigold);
+  color: var(--ink);
+  overflow: hidden;
+}
+.invitationPanel::after {
+  content: "";
+  position: absolute;
+  bottom: -160px;
+  right: -120px;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  border: 2px solid rgba(10, 36, 25, 0.14);
+  box-shadow: 0 0 0 48px rgba(10, 36, 25, 0.05), 0 0 0 96px rgba(10, 36, 25, 0.04);
+  pointer-events: none;
+}
+.invitationCopy, .invitationActions { position: relative; z-index: 1; }
+.invitationEyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest); }
+.invitationCopy h2 { margin-top: 16px; max-width: 640px; font-size: clamp(36px, 4.4vw, 58px); }
+.invitationCopy h2 em { display: block; }
+.invitationCopy p { margin-top: 18px; max-width: 480px; font-size: 18px; line-height: 1.6; color: #3a3720; }
+.invitationActions { display: flex; flex-direction: column; align-items: stretch; gap: 12px; flex-shrink: 0; }
+
+/* ── Responsive ── */
+@media (max-width: 1000px) {
+  .heroGrid { gap: 44px; }
+  .peopleGrid { gap: 44px; grid-template-columns: 1fr 1.5fr; }
+  .person { padding: 26px; gap: 18px; }
+}
+@media (max-width: 900px) {
+  .heroGrid { grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 64px; max-width: 680px; }
+  .approachGrid, .peopleGrid { grid-template-columns: 1fr; gap: 8px; }
+  .approachCopy { padding-top: 24px; }
+  .peopleIntro { margin-bottom: 24px; }
+  .principleGrid { grid-template-columns: 1fr; }
+  .approach, .principles, .people { padding-top: 72px; padding-bottom: 72px; }
+  .invitation { padding-bottom: 72px; }
+  .invitationPanel { flex-direction: column; align-items: flex-start; padding: 44px 36px; gap: 32px; }
+  .invitationActions { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 540px) {
+  .heroGrid { padding-top: 40px; padding-bottom: 48px; }
+  .heroCopy h1 { font-size: clamp(38px, 11vw, 50px); }
+  .introduction { font-size: 17px; }
+  .heroCopy > a { width: 100%; }
+  .questionsCard { padding: 26px 22px 22px; border-radius: 22px; }
+  .questionList li { font-size: 16px; }
+  .approach, .principles, .people { padding-top: 56px; padding-bottom: 56px; }
+  .invitation { padding-bottom: 56px; }
+  .approachCopy .lead { font-size: 19px; padding-left: 16px; }
+  .principle { padding: 26px 22px 26px; border-radius: 20px; }
+  .person { flex-direction: column; padding: 24px 22px; border-radius: 20px; gap: 18px; }
+  .profilePhoto { width: 72px; height: 72px; }
+  .person h3 { font-size: 27px; }
+  .invitationPanel { padding: 34px 24px; border-radius: 24px; }
+  .invitationActions, .invitationActions a { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact a { transition: none; }
 }

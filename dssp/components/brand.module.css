@@ -1,0 +1,228 @@
+/*
+ * DSSP brand theme — shared by the landing and about pages.
+ * Deep Pakistan green + ink and warm paper, with marigold as the single accent
+ * that carries the eye. The map keeps its own styles (site.module.css / worldmap.module.css).
+ */
+.theme {
+  --ink: #0a2419;
+  --ink-2: #123426;
+  --forest: #01411c;
+  --forest-2: #0b5a34;
+  --paper: #fbf7ee;
+  --paper-2: #f2ebdb;
+  --card: #fffdf8;
+  --marigold: #f6b21b;
+  --marigold-2: #ffc94a;
+  --marigold-soft: #ffe8a8;
+  --mint: #a9e5c0;
+  --text: #0a2419;
+  --muted: #4b5f54;
+  --line: rgba(10, 36, 25, 0.14);
+  --line-dark: rgba(251, 247, 238, 0.14);
+  --on-dark: #fbf7ee;
+  --on-dark-muted: rgba(251, 247, 238, 0.74);
+  --focus: var(--forest-2);
+  --display: var(--font-display), Georgia, "Times New Roman", serif;
+
+  width: 100%;
+  min-height: 100vh;
+  overflow: clip;
+  background: var(--paper);
+  color: var(--text);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+/* :where() keeps this reset at zero specificity so button/link classes always win. */
+:where(.theme) :where(a) { text-decoration: none; color: inherit; }
+.theme a:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.onDark { --focus: var(--marigold); color: var(--on-dark); }
+
+.container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+
+/* Type */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--forest-2);
+}
+.eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; }
+.onDark .eyebrow { color: var(--marigold); }
+
+.display {
+  font-family: var(--display);
+  font-weight: 500;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+.display em { font-style: normal; font-weight: inherit; }
+
+/* Tapered marigold brush stroke under a key word or phrase (used in the hero headings). */
+.underline { position: relative; display: inline-block; }
+.underline::after {
+  content: "";
+  position: absolute;
+  left: -3%;
+  right: -4%;
+  bottom: -0.2em;
+  height: 0.32em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M3 17 C 50 7, 130 4, 197 7 C 198 9, 197 11, 195 11 C 130 10, 60 14, 6 21 C 2 21, 1 18, 3 17 Z' fill='%23f6b21b'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 22px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.btn svg { flex-shrink: 0; transition: transform 0.18s ease; }
+.btn:hover svg { transform: translate(2px, -2px); }
+.btn:hover { transform: translateY(-1px); }
+.btnPrimary { background: var(--marigold); color: var(--ink); }
+.btnPrimary:hover { background: var(--marigold-2); }
+.btnInk { background: var(--ink); color: var(--paper); }
+.btnInk:hover { background: var(--forest); }
+.btnGhost { border-color: rgba(251, 247, 238, 0.4); color: var(--on-dark); }
+.btnGhost:hover { border-color: var(--on-dark); background: rgba(251, 247, 238, 0.06); }
+.btnOutline { border-color: var(--ink); color: var(--ink); }
+.btnOutline:hover { background: var(--ink); color: var(--paper); }
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--marigold);
+  text-underline-offset: 6px;
+}
+.inlineLink:hover { text-decoration-color: var(--forest-2); }
+
+/* ── Nav (bold variant) ── */
+.nav {
+  --focus: var(--marigold);
+  width: 100%;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 30;
+  background: var(--ink, #0a2419);
+  color: #fbf7ee;
+  border-bottom: 1px solid rgba(251, 247, 238, 0.1);
+}
+:where(.nav) :where(a) { text-decoration: none; color: inherit; }
+.nav a:focus-visible { outline: 3px solid #f6b21b; outline-offset: 4px; border-radius: 4px; }
+.navInner {
+  max-width: 1240px;
+  height: 76px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brandMark { width: 34px; height: 34px; color: #f6b21b; }
+.brandMark svg { display: block; width: 100%; height: 100%; }
+.brandName { font-family: var(--font-display), Georgia, serif; font-size: 27px; font-weight: 600; letter-spacing: -0.02em; }
+.brandDot { color: #f6b21b; }
+.brandDescriptor {
+  margin-left: 12px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(251, 247, 238, 0.2);
+  color: rgba(251, 247, 238, 0.66);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.navLinks { display: flex; align-items: center; gap: 28px; }
+.navAbout { padding: 12px 0; white-space: nowrap; font-size: 14px; font-weight: 600; color: rgba(251, 247, 238, 0.82); transition: color 0.18s; }
+.navAbout:hover { color: #f6b21b; }
+.navAboutSuffix { display: inline; }
+.navExplore {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #f6b21b;
+  color: #0a2419;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.18s;
+}
+.navExplore:hover { background: #ffc94a; }
+
+/* ── Footer (bold variant) ── */
+.footer { width: 100%; background: #0a2419; color: #fbf7ee; }
+:where(.footer) :where(a) { text-decoration: none; color: inherit; }
+.footer a:focus-visible { outline: 3px solid #f6b21b; outline-offset: 4px; border-radius: 4px; }
+.footerInner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.footerBrand { font-family: var(--font-display), Georgia, serif; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.footerBrand span { color: #f6b21b; }
+.footerInner p { margin-top: 6px; color: rgba(251, 247, 238, 0.66); font-size: 14px; line-height: 1.6; }
+.footerMeta { text-align: right; }
+.footerMeta a { display: inline-flex; align-items: center; gap: 3px; color: #f6b21b; font-weight: 600; }
+.footerMeta a:hover { text-decoration: underline; }
+
+@media (max-width: 800px) {
+  .container { padding: 0 24px; }
+  .navInner { padding: 0 24px; }
+  .brandDescriptor { display: none; }
+  .footerInner { padding: 30px 24px; }
+}
+@media (max-width: 540px) {
+  .container { padding: 0 20px; }
+  .navInner { height: 66px; padding: 0 16px; gap: 12px; }
+  .brandMark { width: 28px; height: 28px; }
+  .brandName { font-size: 24px; }
+  .navLinks { gap: 16px; }
+  .navAbout { font-size: 13px; }
+  .navExplore { padding: 9px 14px; font-size: 13px; gap: 6px; }
+  .navExplore svg { width: 14px; }
+  .btn { min-height: 50px; padding: 13px 20px; font-size: 15px; }
+  .footerInner { flex-direction: column; align-items: flex-start; padding: 28px 20px; gap: 14px; }
+  .footerMeta { text-align: left; }
+}
+@media (max-width: 440px) {
+  .navAboutSuffix { display: none; }
+  .brandMark { width: 26px; height: 26px; }
+  .brandName { font-size: 23px; }
+  .navLinks { gap: 14px; }
+}
+@media (max-width: 340px) {
+  .navExplore { font-size: 12px; padding: 9px 11px; }
+  .navExplore svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn svg, .navExplore, .navAbout { transition: none; }
+  .btn:hover, .btn:hover svg { transform: none; }
+}

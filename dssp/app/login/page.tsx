@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Globe2, MapPin, Users } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { OAuthButtons } from "./oauth-signin";
-import Footer from "../footer/page";
+import Footer from "@/components/footer/Footer";
 import Nav from "@/components/nav/Nav";
 import styles from "./login.module.css";
 
