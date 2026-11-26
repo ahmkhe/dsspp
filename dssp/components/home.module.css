@@ -330,8 +330,15 @@
   .marqueeTrack { display: block; width: auto; max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 3vw, 40px); animation: none; }
   .marqueeList { flex-shrink: 1; flex-wrap: wrap; row-gap: 2px; }
   .marqueeList li { font-size: 18px; gap: 14px; padding-right: 14px; line-height: 1.6; }
-  .marqueeList li:last-child::after { display: none; }
+  /* Static fallback: show the first eight subjects; "& more" above covers the rest. */
+  .marqueeList li:nth-child(n + 9) { display: none; }
+  .marqueeList li:nth-child(8)::after { display: none; }
   .marqueeList[aria-hidden] { display: none; }
   .possibilityCard, .scrollHint { transition: none; }
   .possibilityCard:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 540px) {
+  /* Phones get six so the band stays a few lines tall. */
+  .marqueeList li:nth-child(n + 7) { display: none; }
+  .marqueeList li:nth-child(6)::after { display: none; }
 }
