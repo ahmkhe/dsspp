@@ -42,12 +42,17 @@ export function HeroHighlightDemo() {
             <div className={styles.worldMap} />
             <svg className={styles.networkLines} viewBox="0 0 1000 520" fill="none">
               <path d="M706 182Q590 42 495 113M706 182Q460-27 294 151M706 182Q647 198 600 304M706 182Q805 224 914 425M706 182Q792 79 853 164" stroke="currentColor" strokeWidth="2.4" strokeDasharray="6 7" strokeLinecap="round" />
-              {connections.map(([cx, cy]) => (
-                <g key={`${cx}-${cy}`}>
-                  <circle cx={cx} cy={cy} r="17" fill="#f6b21b" fillOpacity="0.18" />
-                  <circle cx={cx} cy={cy} r="8" fill="#fbf7ee" stroke="#f6b21b" strokeWidth="3" />
-                </g>
-              ))}
+              {connections.map(([cx, cy], index) => {
+                // Stagger each member node so the network blinks one point at a time.
+                const delay = { animationDelay: `${index * 0.65}s` };
+                return (
+                  <g key={`${cx}-${cy}`}>
+                    <circle className={styles.nodePulse} style={delay} cx={cx} cy={cy} r="14" fill="#f6b21b" />
+                    <circle cx={cx} cy={cy} r="17" fill="#f6b21b" fillOpacity="0.14" />
+                    <circle className={styles.nodeCore} style={delay} cx={cx} cy={cy} r="8" fill="#fbf7ee" stroke="#f6b21b" strokeWidth="3" />
+                  </g>
+                );
+              })}
               <circle className={styles.pulse} cx="706" cy="182" r="34" fill="#f6b21b" fillOpacity="0.22" />
               <circle cx="706" cy="182" r="22" fill="#f6b21b" fillOpacity="0.25" />
               <circle cx="706" cy="182" r="12" fill="#f6b21b" stroke="#fbf7ee" strokeWidth="4" />

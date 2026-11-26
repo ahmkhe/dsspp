@@ -44,7 +44,14 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.heroTag > span { width: 8px; height: 8px; border-radius: 50%; background: var(--marigold); box-shadow: 0 0 0 4px rgba(246, 178, 27, 0.25); }
+.heroTag > span { --dot: 246, 178, 27; width: 8px; height: 8px; border-radius: 50%; background: var(--marigold); animation: blink 1.8s ease-in-out infinite; }
+/* Status dots: the dot dims while a ring ripples out from it. */
+@keyframes blink {
+  0% { opacity: 1; box-shadow: 0 0 0 0 rgba(var(--dot), 0.55); }
+  50% { opacity: 0.45; }
+  70% { box-shadow: 0 0 0 7px rgba(var(--dot), 0); }
+  100% { opacity: 1; box-shadow: 0 0 0 0 rgba(var(--dot), 0); }
+}
 .heroCopy h1 {
   margin: 26px 0 26px;
   font-size: clamp(46px, 6vw, 84px);
@@ -86,7 +93,7 @@
 }
 .figureTopline { display: flex; align-items: center; justify-content: space-between; color: var(--mint); }
 .figureTopline > span { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-.liveDot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px rgba(169, 229, 192, 0.18); }
+.liveDot { --dot: 169, 229, 192; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); animation: blink 1.8s ease-in-out infinite 0.6s; }
 .figureHeading { margin-top: 18px; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; color: var(--on-dark); }
 .figureHeading em { color: var(--marigold); }
 .mapIllustration { position: relative; margin: 8px -10px 6px; aspect-ratio: 1000 / 520; }
@@ -98,10 +105,22 @@
   mask: url("/world-outline.svg") center / 100% 100% no-repeat;
 }
 .networkLines { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--marigold); overflow: visible; }
-.pulse { transform-origin: 706px 182px; animation: pulse 2.6s ease-out infinite; }
+.pulse, .nodePulse { transform-box: fill-box; transform-origin: center; }
+.pulse { animation: pulse 2.6s ease-out infinite; }
 @keyframes pulse {
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(1.6); opacity: 0; }
+}
+/* Member nodes ripple one after another (delays are set inline in Hero.tsx). */
+.nodePulse { opacity: 0; animation: nodePulse 3.2s ease-out infinite; }
+@keyframes nodePulse {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  60%, 100% { transform: scale(2.1); opacity: 0; }
+}
+.nodeCore { animation: nodeBlink 3.2s ease-in-out infinite; }
+@keyframes nodeBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 .pakistanLabel {
   position: absolute;
@@ -124,23 +143,37 @@
 
 /* ── Disciplines band ── */
 .disciplines { background: var(--marigold); color: var(--ink); }
-.disciplinesInner { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding-top: 26px; padding-bottom: 24px; }
+.disciplines { padding: 18px 0 22px; }
+.disciplinesInner { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .disciplinesLabel { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; line-height: 1.5; text-transform: uppercase; }
-.disciplinesLabel br { display: none; }
-.disciplinesLabel strong { margin-left: 6px; font-weight: 800; color: var(--forest); }
-.disciplineList { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 26px; width: 100%; list-style: none; margin: 0; padding: 0; }
-.disciplineList li {
+.disciplinesLabel strong { font-weight: 800; color: var(--forest); }
+.disciplinesMore { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; flex-shrink: 0; font-family: var(--display); font-size: 20px; font-style: italic; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.disciplinesMore:hover { color: var(--forest); }
+
+/* Sponsor-style ticker: slides right to left forever and pauses on hover. */
+.marquee {
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marqueeTrack { display: flex; width: max-content; animation: marquee 80s linear infinite; }
+.marquee:hover .marqueeTrack { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marqueeList { display: flex; flex-shrink: 0; align-items: center; margin: 0; padding: 0; list-style: none; }
+.marqueeList li {
   display: inline-flex;
   align-items: center;
-  gap: 26px;
+  gap: 28px;
+  padding-right: 28px;
+  white-space: nowrap;
   font-family: var(--display);
-  font-size: 23px;
+  font-size: 26px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  line-height: 1.5;
 }
-.disciplineList li + li::before { content: "✦"; font-family: system-ui, sans-serif; font-size: 13px; color: var(--forest); }
-.disciplineList a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-style: italic; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.disciplineList a:hover { color: var(--forest); }
+.marqueeList li::after { content: "✦"; font-family: system-ui, sans-serif; font-size: 13px; color: var(--forest); }
 
 /* ── Purpose ── */
 .purpose { padding: 104px 0 88px; background: var(--paper); }
@@ -250,9 +283,6 @@
 /* ── Responsive ── */
 @media (max-width: 1100px) {
   .heroGrid { gap: 40px; }
-  .disciplineList { justify-content: flex-start; }
-  .disciplineList li + li::before { display: none; }
-  .disciplineList li:not(:last-child)::after { content: "✦"; font-family: system-ui, sans-serif; font-size: 13px; color: var(--forest); }
 }
 @media (max-width: 900px) {
   .heroGrid { grid-template-columns: 1fr; padding-top: 56px; padding-bottom: 64px; max-width: 680px; }
@@ -278,8 +308,9 @@
   .networkFigure { padding: 20px 16px 16px; border-radius: 20px; }
   .mapIllustration { margin: 6px -6px 4px; }
   .pakistanLabel { font-size: 10px; padding: 4px 8px; left: 66%; top: 6%; }
-  .disciplineList li { font-size: 19px; gap: 16px; }
-  .disciplineList { gap: 6px 16px; }
+  .disciplinesLabel strong { display: block; }
+  .marqueeList li { font-size: 21px; gap: 20px; padding-right: 20px; }
+  .marqueeTrack { animation-duration: 60s; }
   .purpose, .possibilities, .howSection, .cta { padding-top: 56px; padding-bottom: 56px; }
   .purposeCopy .lead { font-size: 19px; }
   .commitments li { font-size: 22px; }
@@ -292,7 +323,15 @@
   .ctaActions, .ctaActions a { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pulse { animation: none; }
+  .pulse, .nodePulse, .nodeCore, .heroTag > span, .liveDot { animation: none; }
+  .nodePulse { opacity: 0; }
+  /* No sliding: show the subjects as a wrapped list instead. */
+  .marquee { -webkit-mask-image: none; mask-image: none; }
+  .marqueeTrack { display: block; width: auto; max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 3vw, 40px); animation: none; }
+  .marqueeList { flex-shrink: 1; flex-wrap: wrap; row-gap: 2px; }
+  .marqueeList li { font-size: 18px; gap: 14px; padding-right: 14px; line-height: 1.6; }
+  .marqueeList li:last-child::after { display: none; }
+  .marqueeList[aria-hidden] { display: none; }
   .possibilityCard, .scrollHint { transition: none; }
   .possibilityCard:hover { transform: none; }
 }

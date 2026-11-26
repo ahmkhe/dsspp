@@ -8,8 +8,10 @@ import Nav from "@/components/nav/Nav";
 import Footer from "@/components/footer/Footer";
 import brand from "@/components/brand.module.css";
 import styles from "@/components/home.module.css";
+import researchTypes from "@/public/ResearchTypes.json";
 
-const disciplines = ["Anthropology", "Sociology", "Political Science", "History", "Development Studies"];
+// Same list the map uses for its research-area filter, so the strip stays in sync with it.
+const disciplines = researchTypes.map(({ name }) => name).filter((name) => name !== "Other");
 
 const steps = [
   { number: "01", icon: MapPin, title: "Introduce your work", description: "Add yourself to the map. Share your location, research interests, and the questions or projects you’re exploring. Include an affiliation in your introduction if you have one." },
@@ -37,11 +39,18 @@ export default async function Index() {
 
         <section className={styles.disciplines} aria-label="A community across disciplines">
           <div className={`${brand.container} ${styles.disciplinesInner}`}>
-            <p className={styles.disciplinesLabel}>Many disciplines.<br /><strong>One open conversation.</strong></p>
-            <ul className={styles.disciplineList}>
-              {disciplines.map((discipline) => <li key={discipline}>{discipline}</li>)}
-              <li><Link href="/map" aria-label="Explore all research disciplines">&amp; more <ArrowUpRight size={18} aria-hidden="true" /></Link></li>
-            </ul>
+            <p className={styles.disciplinesLabel}>Many disciplines. <strong>One open conversation.</strong></p>
+            <Link href="/map" className={styles.disciplinesMore} aria-label="Explore all research disciplines">&amp; more <ArrowUpRight size={18} aria-hidden="true" /></Link>
+          </div>
+          {/* Two identical lists side by side; the track slides left by one list's width, then loops seamlessly. */}
+          <div className={styles.marquee}>
+            <div className={styles.marqueeTrack}>
+              {[false, true].map((duplicate) => (
+                <ul key={String(duplicate)} className={styles.marqueeList} aria-hidden={duplicate || undefined}>
+                  {disciplines.map((discipline) => <li key={discipline}>{discipline}</li>)}
+                </ul>
+              ))}
+            </div>
           </div>
         </section>
 
