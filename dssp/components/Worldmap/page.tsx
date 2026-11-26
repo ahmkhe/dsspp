@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type { User } from '@supabase/supabase-js';
 import mapboxgl from 'mapbox-gl';
 import type * as GeoJSON from 'geojson';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Dialog } from 'primereact/dialog';
 import 'primereact/resources/themes/mira/theme.css';
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Compass, Globe2, LoaderCircle, Mail, MapPin, Plus, Search, Trash2, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, ChevronDown, ChevronRight, Compass, Globe2, LoaderCircle, LocateFixed, Mail, MapPin, Plus, Search, Sparkles, Trash2, Users, X } from 'lucide-react';
 import ResearchType from '@/public/ResearchTypes.json';
 import { addData, removeData } from './test';
 import { getAllMarkerUserData, getUserDataExists } from './getMapData';
@@ -17,9 +18,12 @@ type Member = NonNullable<Awaited<ReturnType<typeof getAllMarkerUserData>>>[numb
 type Coordinate = [number, number];
 const MEMBER_PAGE_SIZE = 20;
 const MEMBER_SOURCE = 'community-members';
+const MEMBER_SHADOW_LAYER = 'community-member-shadows';
 const MEMBER_LAYER = 'community-member-pins';
 const SELECTED_HALO_LAYER = 'selected-member-halo';
 const SELECTED_PIN_LAYER = 'selected-member-pin';
+const WORLD_VIEW = { center: [35, 25] as Coordinate, zoom: 1.7 };
+const HOVERED: mapboxgl.ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
 
 function memberFeaturesAt(instance: mapboxgl.Map, point: mapboxgl.Point) {
   if (!instance.getLayer(MEMBER_LAYER)) return [];
@@ -28,11 +32,17 @@ function memberFeaturesAt(instance: mapboxgl.Map, point: mapboxgl.Point) {
   return instance.queryRenderedFeatures([[point.x - 14, point.y - 14], [point.x + 14, point.y + 14]], { layers });
 }
 
-function MemberAvatar({ member }: { member: Member }) {
+// Marker elements sit inside the map container, so clicks on them also reach map listeners.
+function fromMarker(event: mapboxgl.MapMouseEvent) {
+  const target = event.originalEvent?.target;
+  return target instanceof Element && Boolean(target.closest('.mapboxgl-marker'));
+}
+
+function MemberAvatar({ member, className = '' }: { member: Member; className?: string }) {
   const src = safeWebUrl(member.avatar_url);
   const [failedSrc, setFailedSrc] = useState<string>();
   return (
-    <span className={styles.memberAvatar} aria-hidden="true">
+    <span className={`${styles.memberAvatar} ${className}`} aria-hidden="true">
       <span>{initials(member.full_name)}</span>
       {src && src !== failedSrc && <img src={src} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailedSrc(src)} />}
     </span>
@@ -51,6 +61,14 @@ function safeWebUrl(value: string | undefined) {
 
 function initials(name: string) {
   return (name || '?').split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+}
+
+function formatCoordinates(latitude: number, longitude: number) {
+  return `${Math.abs(latitude).toFixed(2)}° ${latitude >= 0 ? 'N' : 'S'}, ${Math.abs(longitude).toFixed(2)}° ${longitude >= 0 ? 'E' : 'W'}`;
+}
+
+function memberSubtitle(member: Member) {
+  return member.user_research_tag || member.user_occupation || 'DSSP community';
 }
 
 function hasCoordinates(member: Member) {
@@ -76,6 +94,12 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
   const [query, setQuery] = useState('');
   const [field, setField] = useState('');
   const [selected, setSelected] = useState<Member | null>(null);
+  // A random member whose pin opens on first load; cleared as soon as anyone is chosen.
+  const [featured, setFeatured] = useState<Member | null>(null);
+  const featuredPicked = useRef(false);
+  const [calloutElement, setCalloutElement] = useState<HTMLDivElement | null>(null);
+  const hoveredPin = useRef<number | null>(null);
+  const placingRef = useRef(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isPlacing, setIsPlacing] = useState(false);
@@ -171,8 +195,8 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
         accessToken: token,
         style: process.env.NEXT_PUBLIC_MAPBOX_STYLE || 'mapbox://styles/ahmkhn/cm0t536km002101nt0xc1fwvq',
         projection: 'globe',
-        zoom: 1.7,
-        center: [35, 25],
+        zoom: WORLD_VIEW.zoom,
+        center: WORLD_VIEW.center,
         attributionControl: false,
       });
     } catch {
@@ -209,6 +233,9 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
     return members.filter((member) => (!field || member.user_research_tag === field)
       && (!search || [member.full_name, member.user_research_tag, member.user_occupation, member.summary].some((value) => value?.toLowerCase().includes(search))));
   }, [members, query, field]);
+  const pinnedCount = useMemo(() => members.filter(hasCoordinates).length, [members]);
+  const focused = selected ?? featured;
+  const focusedOnMap = focused && hasCoordinates(focused) && filteredMembers.includes(focused) ? focused : null;
 
   // Only mount photos for the current directory pages; all matching map pins remain available.
   const visibleMembers = filteredMembers.slice(0, visibleCount);
@@ -233,10 +260,17 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
   }, [visibleCount, filteredMembers.length, hasMoreMembers, selected, sidebarOpen, loading, dataError]);
 
   const selectMember = useCallback((member: Member) => {
+    setFeatured(null);
     setSelected(member);
     setSidebarOpen(true);
     if (hasCoordinates(member)) map.current?.flyTo({ center: [member.user_location_y, member.user_location_x], zoom: 5, essential: false });
   }, []);
+
+  const showOnMap = (member: Member) => {
+    if (!hasCoordinates(member)) return;
+    setSidebarOpen(false);
+    map.current?.flyTo({ center: [member.user_location_y, member.user_location_x], zoom: 6, essential: false });
+  };
 
   useEffect(() => {
     if (!mapReady || !map.current) return;
@@ -252,13 +286,28 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
     const source = instance.getSource(MEMBER_SOURCE) as mapboxgl.GeoJSONSource | undefined;
     if (source) source.setData(data);
     else {
-      instance.addSource(MEMBER_SOURCE, { type: 'geojson', data });
+      // memberIndex doubles as the feature id so hover state survives filter updates.
+      instance.addSource(MEMBER_SOURCE, { type: 'geojson', data, promoteId: 'memberIndex' });
+      // A soft, offset shadow lifts every pin off the basemap.
+      instance.addLayer({
+        id: MEMBER_SHADOW_LAYER, type: 'circle', source: MEMBER_SOURCE,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 9, 5, 11.5, 10, 14],
+          'circle-color': '#0d1f16',
+          'circle-opacity': 0.3,
+          'circle-blur': 0.75,
+          'circle-translate': [0, 2.5],
+        },
+      });
       instance.addLayer({
         id: MEMBER_LAYER, type: 'circle', source: MEMBER_SOURCE,
         paint: {
-          'circle-radius': 7,
-          'circle-color': '#48784b',
-          'circle-stroke-width': 2.5,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'],
+            1, ['case', HOVERED, 9, 7],
+            5, ['case', HOVERED, 11.5, 9],
+            10, ['case', HOVERED, 14, 11.5]],
+          'circle-color': ['case', HOVERED, '#2f6d4d', '#1f4a36'],
+          'circle-stroke-width': ['case', HOVERED, 3.5, 3],
           'circle-stroke-color': '#ffffff',
         },
       });
@@ -267,44 +316,105 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
         id: SELECTED_HALO_LAYER, type: 'circle', source: MEMBER_SOURCE,
         filter: ['==', ['get', 'memberIndex'], -1],
         paint: {
-          'circle-radius': 22,
-          'circle-color': '#c76a35',
-          'circle-opacity': 0.18,
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#a94b20',
-          'circle-stroke-opacity': 0.9,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 22, 6, 28],
+          'circle-color': '#c35423',
+          'circle-opacity': 0.16,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#c35423',
+          'circle-stroke-opacity': 0.55,
         },
       });
       instance.addLayer({
         id: SELECTED_PIN_LAYER, type: 'circle', source: MEMBER_SOURCE,
         filter: ['==', ['get', 'memberIndex'], -1],
         paint: {
-          'circle-radius': 11,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 13],
           'circle-color': '#c35423',
-          'circle-stroke-width': 3,
+          'circle-stroke-width': 3.5,
           'circle-stroke-color': '#ffffff',
         },
       });
     }
     const click = (event: mapboxgl.MapMouseEvent) => {
+      if (fromMarker(event)) return;
       const feature = memberFeaturesAt(instance, event.point)[0];
       const member = members[Number(feature?.properties?.memberIndex)];
       if (feature && member && filteredMembers.includes(member)) selectMember(member);
+      else setFeatured(null);
     };
     instance.on('click', click);
     return () => { instance.off('click', click); };
   }, [filteredMembers, members, mapReady, selectMember]);
 
+  // Hover feedback: enlarge the pin under the pointer and show a pointer cursor.
   useEffect(() => {
     const instance = map.current;
     if (!mapReady || !instance) return;
-    const index = selected && hasCoordinates(selected) && filteredMembers.includes(selected)
-      ? members.indexOf(selected) : -1;
+    const setHover = (index: number | null) => {
+      if (hoveredPin.current === index) return;
+      if (hoveredPin.current !== null) instance.setFeatureState({ source: MEMBER_SOURCE, id: hoveredPin.current }, { hover: false });
+      hoveredPin.current = index;
+      if (index !== null) instance.setFeatureState({ source: MEMBER_SOURCE, id: index }, { hover: true });
+    };
+    const move = (event: mapboxgl.MapMouseEvent) => {
+      const feature = memberFeaturesAt(instance, event.point)[0];
+      const index = feature ? Number(feature.properties?.memberIndex) : NaN;
+      const hit = Number.isInteger(index) ? index : null;
+      setHover(hit);
+      if (!placingRef.current) instance.getCanvas().style.cursor = hit === null ? '' : 'pointer';
+    };
+    const leave = () => {
+      setHover(null);
+      if (!placingRef.current) instance.getCanvas().style.cursor = '';
+    };
+    instance.on('mousemove', move);
+    instance.on('mouseout', leave);
+    return () => { instance.off('mousemove', move); instance.off('mouseout', leave); };
+  }, [mapReady]);
+
+  // Open one random member's pin on arrival so the map starts with a person, not an empty globe.
+  useEffect(() => {
+    if (featuredPicked.current || !mapReady || loading || dataError || selected || isPlacing) return;
+    const candidates = filteredMembers.filter(hasCoordinates);
+    if (!candidates.length) return;
+    featuredPicked.current = true;
+    const member = candidates[Math.floor(Math.random() * candidates.length)];
+    setFeatured(member);
+    // Push the pin below center so the card above it has room.
+    map.current?.flyTo({ center: [member.user_location_y, member.user_location_x], zoom: 3, offset: [0, 110], speed: 0.7, curve: 1.4, essential: false });
+  }, [mapReady, loading, dataError, selected, isPlacing, filteredMembers]);
+
+  useEffect(() => { setCalloutElement(document.createElement('div')); }, []);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!mapReady || !instance || !calloutElement || !focusedOnMap || isPlacing) return;
+    calloutElement.className = styles.callout;
+    // Mapbox defaults custom markers to role="img", which would hide the card's buttons from assistive tech.
+    calloutElement.setAttribute('role', 'group');
+    calloutElement.setAttribute('aria-label', `${featured && !selected ? 'Featured member' : 'Selected member'}: ${focusedOnMap.full_name || 'Community member'}`);
+    const marker = new mapboxgl.Marker({ element: calloutElement, anchor: 'bottom', offset: [0, -24] })
+      .setLngLat([focusedOnMap.user_location_y, focusedOnMap.user_location_x])
+      .addTo(instance);
+    return () => { marker.remove(); };
+  }, [mapReady, calloutElement, focusedOnMap, isPlacing, featured, selected]);
+
+  useEffect(() => {
+    if (!featured) return;
+    const dismiss = (event: KeyboardEvent) => { if (event.key === 'Escape') setFeatured(null); };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [featured]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!mapReady || !instance) return;
+    const index = focusedOnMap ? members.indexOf(focusedOnMap) : -1;
     // Only change two filters on selection; avoid rebuilding the source or animating every frame.
     const filter: mapboxgl.FilterSpecification = ['==', ['get', 'memberIndex'], index];
     if (instance.getLayer(SELECTED_HALO_LAYER)) instance.setFilter(SELECTED_HALO_LAYER, filter);
     if (instance.getLayer(SELECTED_PIN_LAYER)) instance.setFilter(SELECTED_PIN_LAYER, filter);
-  }, [selected, members, filteredMembers, mapReady]);
+  }, [focusedOnMap, members, mapReady]);
 
   const chooseLocation = useCallback((latitude: number, longitude: number) => {
     setCoordinates([latitude, ((longitude + 180) % 360 + 360) % 360 - 180]);
@@ -314,10 +424,11 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
   }, []);
 
   useEffect(() => {
+    placingRef.current = isPlacing;
     const instance = map.current;
     if (!instance || !isPlacing || !authorized || hasMarker) return;
     const click = (event: mapboxgl.MapMouseEvent) => {
-      if (event.originalEvent.target instanceof Element && event.originalEvent.target.closest('.mapboxgl-marker')) return;
+      if (fromMarker(event)) return;
       if (memberFeaturesAt(instance, event.point).length) return;
       chooseLocation(event.lngLat.lat, event.lngLat.lng);
     };
@@ -331,7 +442,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
 
   useEffect(() => {
     if (coordinates && map.current) {
-      draftMarker.current = new mapboxgl.Marker({ color: '#c76a35' })
+      draftMarker.current = new mapboxgl.Marker({ color: '#c35423' })
         .setLngLat([coordinates[1], coordinates[0]])
         .addTo(map.current);
     }
@@ -347,6 +458,7 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
       setHasMarker(exists);
       if (exists) { setNotice('You already have a pin. Remove it first to choose a new location.'); return; }
       setSelected(null);
+      setFeatured(null);
       setSidebarOpen(false);
       setIsPlacing(true);
     } catch {
@@ -420,12 +532,35 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
       : <button className={styles.primaryButton} onClick={() => void beginPlacement()} disabled={loading || pending || !mapReady || isPlacing}>{pending ? <LoaderCircle size={17} className={styles.spin} /> : <Plus size={17} />} Add your pin</button>
   ) : <a className={styles.primaryButton} href="/login"><Plus size={17} /> Join the map <ArrowUpRight size={16} /></a>;
 
+  const callout = calloutElement && focusedOnMap && !isPlacing ? createPortal(
+    featured && !selected ? (
+      <div className={styles.featuredCard}>
+        <div className={styles.featuredTop}>
+          <span className={styles.featuredEyebrow}><Sparkles size={12} /> Featured member</span>
+          <button className={styles.featuredDismiss} aria-label="Dismiss featured member" onClick={() => setFeatured(null)}><X size={15} /></button>
+        </div>
+        <div className={styles.featuredPerson}>
+          <MemberAvatar member={featured} className={styles.featuredAvatar} />
+          <span className={styles.memberText}><strong>{featured.full_name || 'Community member'}</strong><span>{memberSubtitle(featured)}</span></span>
+        </div>
+        {featured.summary && <p className={styles.featuredSummary}>{featured.summary}</p>}
+        <button className={styles.featuredAction} onClick={() => selectMember(featured)}>View profile <ChevronRight size={16} /></button>
+      </div>
+    ) : (
+      <button className={styles.pinLabel} aria-label={`Open profile for ${focusedOnMap.full_name || 'community member'}`} onClick={() => setSidebarOpen(true)}>
+        <MemberAvatar member={focusedOnMap} className={styles.pinLabelAvatar} />
+        <span>{focusedOnMap.full_name || 'Community member'}</span>
+      </button>
+    ),
+    calloutElement,
+  ) : null;
+
   return (
     <div className={styles.workspace}>
       {sidebarOpen && <button className={styles.sidebarBackdrop} aria-label="Close community panel" onClick={() => setSidebarOpen(false)} />}
       <aside ref={sidebar} id="community-panel" className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`} aria-label="Community explorer" role={isMobile && sidebarOpen ? 'dialog' : undefined} aria-modal={isMobile && sidebarOpen ? true : undefined}>
         <div className={styles.sidebarHeading}>
-          <span className={styles.eyebrow}><span className={styles.liveDot} /> THE DSSP COMMUNITY</span>
+          <span className={styles.eyebrow}><span className={styles.liveDot} /> Community map</span>
           <button className={`${styles.iconButton} ${styles.mobileClose}`} aria-label="Close community panel" onClick={() => setSidebarOpen(false)}><X size={20} /></button>
         </div>
         {selected ? (
@@ -433,28 +568,34 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
             <button className={styles.backButton} onClick={() => setSelected(null)}><ArrowLeft size={16} /> Back to community</button>
             <div className={styles.profileAvatar}>{safeWebUrl(selected.avatar_url) ? <img src={safeWebUrl(selected.avatar_url)} alt="" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; }} /> : null}<span>{initials(selected.full_name)}</span></div>
             <h1 ref={profileHeading} tabIndex={-1} className={styles.profileName}>{selected.full_name}</h1>
-            <p className={styles.occupation}>{selected.user_occupation}</p>
+            {selected.user_occupation && <p className={styles.occupation}>{selected.user_occupation}</p>}
             <span className={styles.researchTag}>{selected.user_research_tag || 'Community member'}</span>
             <div className={styles.profileSection}><h2>About</h2><p>{selected.summary || 'This member hasn’t added a summary yet.'}</p></div>
             {selected.user_research_description && selected.user_research_description !== "'Other' research type. Currently disabled." && selected.user_research_description !== selected.user_research_tag && <div className={styles.profileSection}><h2>Research</h2><p>{selected.user_research_description}</p></div>}
-            <div className={styles.profileSection}><h2>On the map</h2><p className={styles.location}><MapPin size={16} /> {hasCoordinates(selected) ? `${selected.user_location_x.toFixed(3)}°, ${selected.user_location_y.toFixed(3)}°` : 'Location unavailable'}</p></div>
+            <div className={styles.profileSection}>
+              <h2>On the map</h2>
+              <div className={styles.locationRow}>
+                <p className={styles.location}><MapPin size={15} /> {hasCoordinates(selected) ? formatCoordinates(selected.user_location_x, selected.user_location_y) : 'Location unavailable'}</p>
+                {hasCoordinates(selected) && mapReady && <button className={styles.textButton} onClick={() => showOnMap(selected)}><LocateFixed size={14} /> Show on map</button>}
+              </div>
+            </div>
             <div className={styles.contactLinks}>
-              {selected.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(selected.email) && <a className={styles.secondaryButton} href={`mailto:${selected.email}`}><Mail size={16} /> Email {selected.full_name?.split(' ')[0]}</a>}
               {safeWebUrl(selected.linked_in_link) && <a className={styles.primaryButton} href={safeWebUrl(selected.linked_in_link)} target="_blank" rel="noopener noreferrer">LinkedIn profile <ArrowUpRight size={16} /></a>}
+              {selected.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(selected.email) && <a className={styles.secondaryButton} href={`mailto:${selected.email}`}><Mail size={16} /> Email {selected.full_name?.split(' ')[0]}</a>}
             </div>
           </div>
         ) : (
           <>
-            <div className={styles.intro}><h1>A world of<br />shared perspectives.</h1><p>Find the people rethinking social science, one connection at a time.</p></div>
+            <div className={styles.intro}><h1>Meet the community.</h1><p>Find the people rethinking social science, one connection at a time.</p></div>
             <div className={styles.filters}>
-              <label className={styles.search}><Search size={18} /><input aria-label="Search people, research, or occupation" placeholder="Search people or research" value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={16} /></button>}</label>
-              <label className={styles.fieldLabel}><span>Research area</span><select value={field} onChange={(event) => setField(event.target.value)}><option value="">All research areas</option>{fields.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+              <label className={styles.search}><Search size={17} /><input aria-label="Search people, research, or occupation" placeholder="Search people or research" value={query} onChange={(event) => setQuery(event.target.value)} />{query && <button aria-label="Clear search" onClick={() => setQuery('')}><X size={16} /></button>}</label>
+              <label className={styles.fieldLabel}><span className={styles.visuallyHidden}>Research area</span><span className={styles.selectWrap}><select value={field} onChange={(event) => setField(event.target.value)}><option value="">All research areas</option>{fields.map((name) => <option key={name} value={name}>{name}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
             </div>
-            <div className={styles.resultHeading}><span aria-live="polite">{loading ? 'Loading community…' : `${filteredMembers.length} ${filteredMembers.length === 1 ? 'person' : 'people'}`}</span><span>AROUND THE WORLD</span></div>
+            <div className={styles.resultHeading}><span aria-live="polite">{loading ? 'Loading community…' : `${filteredMembers.length} ${filteredMembers.length === 1 ? 'person' : 'people'}`}</span>{(query || field) && !loading && <button className={styles.textButton} onClick={() => { setQuery(''); setField(''); }}>Reset</button>}</div>
             <div ref={memberList} className={styles.memberList} aria-label="Member list" aria-busy={loading}>
               {loading ? <div className={styles.emptyState}><LoaderCircle size={24} className={styles.spin} /><p>Finding your community…</p></div> : dataError ? <div className={styles.emptyState}><p>{dataError}</p><button className={styles.secondaryButton} onClick={() => void loadMembers()}>Try again</button></div> : filteredMembers.length === 0 ? <div className={styles.emptyState}><Users size={27} /><h2>{members.length ? 'No matches yet' : 'The map starts with you'}</h2><p>{members.length ? 'Try a different name or research area.' : 'Add your pin and help this community grow.'}</p>{(query || field) && <button className={styles.secondaryButton} onClick={() => { setQuery(''); setField(''); }}>Clear filters</button>}</div> : visibleMembers.map((member, index) => (
-                <button key={`${member.email}-${index}`} className={styles.memberCard} onClick={() => selectMember(member)}>
-                  <MemberAvatar member={member} /><span className={styles.memberText}><strong>{member.full_name || 'Community member'}</strong><span>{member.user_research_tag || member.user_occupation || 'DSSP community'}</span></span><ChevronRight size={17} />
+                <button key={`${member.email}-${index}`} className={`${styles.memberCard} ${member === featured ? styles.memberCardFeatured : ''}`} onClick={() => selectMember(member)}>
+                  <MemberAvatar member={member} /><span className={styles.memberText}><strong>{member.full_name || 'Community member'}</strong><span>{memberSubtitle(member)}</span></span><ChevronRight size={16} />
                 </button>
               ))}
               {!loading && !dataError && filteredMembers.length > 0 && <div ref={loadMoreTrigger} className={styles.listPagination}>
@@ -464,12 +605,12 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
             </div>
           </>
         )}
-        <div className={styles.sidebarFooter}><p>{authorized ? hasMarker ? 'You’re part of this community.' : 'Your perspective belongs here.' : 'Explore freely. Sign in to share your story.'}</p>{contributionControl}</div>
+        <div className={styles.sidebarFooter}><p>{authorized ? hasMarker ? 'You’re part of this community.' : 'Your perspective belongs here.' : 'Explore freely. Sign in to add yourself.'}</p>{contributionControl}</div>
       </aside>
 
       <section className={styles.mapRegion} aria-label="Interactive community map">
         <div ref={mapContainer} className={styles.mapCanvas} />
-        <div className={styles.mapLabel}><Globe2 size={16} /><span>Many places. Shared purpose.</span></div>
+        {mapReady && !loading && pinnedCount > 0 && <div className={styles.mapLabel}><span className={styles.liveDot} /><span><strong>{pinnedCount}</strong> {pinnedCount === 1 ? 'person' : 'people'} on the map</span></div>}
         {!mapReady && !mapError && <div className={styles.mapLoading} role="status"><LoaderCircle size={25} className={styles.spin} /><span>Opening the world…</span></div>}
         {mapError && <div className={styles.mapUnavailable} role="status"><Globe2 size={34} /><h2>A connection away.</h2><p>{mapError}</p><button className={styles.secondaryButton} onClick={() => { setSelected(null); setSidebarOpen(true); }}>Browse the community</button></div>}
         {notice && <div className={styles.notice} role="status"><Check size={18} /><span>{notice}</span><button aria-label="Dismiss message" onClick={() => setNotice('')}><X size={17} /></button></div>}
@@ -478,16 +619,16 @@ export default function Worldmap({ authorized }: { authorized: User | null }) {
             <div className={styles.crosshair} aria-hidden="true"><Plus size={30} strokeWidth={1.4} /></div>
             <div className={styles.placementPanel}><span className={styles.placementIcon}><MapPin size={21} /></span><div><strong>Find your place</strong><p>Tap a location, or move the map and use its center.</p></div><div className={styles.placementActions}><button className={styles.secondaryButton} onClick={() => { setIsPlacing(false); setCoordinates(null); }}>Cancel</button><button className={styles.primaryButton} onClick={() => { const center = map.current?.getCenter(); if (center) chooseLocation(center.lat, center.lng); }}>Use map center</button></div></div>
           </>
-        ) : <button className={styles.resetView} onClick={() => map.current?.flyTo({ center: [35, 25], zoom: 1.7, bearing: 0, pitch: 0, essential: false })} disabled={!mapReady}><Compass size={17} /> World view</button>}
-        <div className={styles.mapCredit}>A growing community by DSSP</div>
+        ) : <button className={styles.resetView} onClick={() => map.current?.flyTo({ ...WORLD_VIEW, bearing: 0, pitch: 0, essential: false })} disabled={!mapReady}><Compass size={16} /> World view</button>}
       </section>
+      {callout}
 
       {!isPlacing && <div className={styles.mobileToolbar}><button className={styles.secondaryButton} aria-controls="community-panel" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen((open) => !open)}><Users size={18} /> People <span className={styles.count}>{members.length}</span></button>{contributionControl}</div>}
 
       <Dialog header="Put your perspective on the map" visible={formVisible} onHide={closeForm} modal draggable={false} resizable={false} blockScroll closable={!pending} closeOnEscape={!pending} className={styles.dialog} maskClassName={styles.dialogMask}>
         <form onSubmit={submitProfile} className={styles.form}>
           <p className={styles.formIntro}>What are you exploring, and who would you like to connect with? A thoughtful question is a place to begin.</p>
-          {coordinates && <div className={styles.locationPreview}><MapPin size={19} /><div><strong>Your selected location</strong><span>{coordinates[0].toFixed(4)}°, {coordinates[1].toFixed(4)}°</span></div><button type="button" disabled={pending} onClick={() => { closeForm(); setIsPlacing(true); }}>Change</button></div>}
+          {coordinates && <div className={styles.locationPreview}><MapPin size={19} /><div><strong>Your selected location</strong><span>{formatCoordinates(coordinates[0], coordinates[1])}</span></div><button type="button" disabled={pending} onClick={() => { closeForm(); setIsPlacing(true); }}>Change</button></div>}
           <div className={styles.formGrid}>
             <label>Full name <span>*</span><input name="name" autoComplete="name" required value={fullName} disabled={pending} onChange={(event) => setFullName(event.target.value)} placeholder="Your full name" /></label>
             <label>Occupation / title <span>*</span><input name="occupation" autoComplete="organization-title" required value={title} disabled={pending} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Sociology student" /></label>

@@ -44,9 +44,12 @@ vi.mock("mapbox-gl", () => {
     flyTo = mocks.flyTo;
   }
   class Marker {
+    element?: HTMLElement;
+    constructor(options?: { element?: HTMLElement }) { this.element = options?.element; }
     setLngLat() { return this; }
-    addTo() { return this; }
-    remove = mocks.removedMarkers;
+    // Mount custom elements so callouts rendered into them are queryable.
+    addTo() { if (this.element) document.body.appendChild(this.element); return this; }
+    remove() { this.element?.remove(); mocks.removedMarkers(); }
   }
   return { default: { Map, Marker, NavigationControl: class {}, GeolocateControl: class {}, AttributionControl: class {} } };
 });
@@ -71,7 +74,7 @@ beforeEach(() => {
   mocks.add.mockResolvedValue(undefined);
   mocks.remove.mockResolvedValue(undefined);
 });
-afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 async function ready(authorized: User | null = null) {
   render(<Worldmap authorized={authorized} />);
@@ -83,6 +86,12 @@ async function openForm() {
   fireEvent.click(screen.getAllByRole("button", { name: "Add your pin" })[0]);
   fireEvent.click(await screen.findByRole("button", { name: "Use map center" }));
   await screen.findByRole("dialog", { name: "Put your perspective on the map" });
+}
+function expectSelection(index: number) {
+  for (const layer of ["selected-member-halo", "selected-member-pin"]) {
+    const calls = mocks.setFilter.mock.calls.filter(([id]) => id === layer);
+    expect(calls.at(-1)?.[1]).toEqual(["==", ["get", "memberIndex"], index]);
+  }
 }
 function fillForm() {
   fireEvent.change(screen.getByLabelText(/Full name/), { target: { value: "New Researcher" } });
@@ -123,24 +132,50 @@ describe("community map interactions", () => {
     act(() => mocks.clicks.forEach((click) => click({ point: { x: 100, y: 100 } })));
     expect(screen.getByRole("heading", { name: "Bilal Historian" })).toBeTruthy();
     expect(mocks.addSource).toHaveBeenCalledTimes(1);
-    expect(mocks.addLayer).toHaveBeenCalledTimes(3);
+    expect(mocks.addLayer).toHaveBeenCalledTimes(4);
+  });
+
+  it("opens a random member's pin on first load while keeping the directory in view", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    mocks.getMembers.mockResolvedValue([{ ...researcher, user_location_x: Number.NaN }, secondResearcher]);
+    await ready();
+    const card = await screen.findByRole("group", { name: "Featured member: Bilal Historian" });
+    expectSelection(1);
+    expect(mocks.flyTo).toHaveBeenCalledWith(expect.objectContaining({ center: [74.36, 31.52] }));
+    expect(within(card).getByText("Studying community-led development.")).toBeTruthy();
+    // The featured pin does not take over the sidebar.
+    expect(screen.queryByRole("heading", { name: "Bilal Historian" })).toBeNull();
+    fireEvent.click(within(card).getByRole("button", { name: /View profile/ }));
+    expect(screen.getByRole("heading", { name: "Bilal Historian" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: /Featured member/ })).toBeNull();
+    expect(screen.getByRole("group", { name: "Selected member: Bilal Historian" })).toBeTruthy();
+    expectSelection(1);
+  });
+
+  it("dismisses the featured pin and never re-features after a selection", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    await ready();
+    fireEvent.click(await screen.findByRole("button", { name: "Dismiss featured member" }));
+    expect(screen.queryByRole("group", { name: /Featured member/ })).toBeNull();
+    expectSelection(-1);
+    fireEvent.click(screen.getByRole("button", { name: /Bilal Historian History/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to community" }));
+    expect(screen.queryByRole("group", { name: /member:/ })).toBeNull();
+    expectSelection(-1);
   });
 
   it("highlights the selected member above overlapping pins and clears it on returning to the list", async () => {
     // The fixture members deliberately share coordinates.
+    vi.spyOn(Math, "random").mockReturnValue(0);
     await ready();
+    await waitFor(() => expectSelection(0));
     const sourceUpdates = mocks.setData.mock.calls.length;
-    const expectSelection = (index: number) => {
-      for (const layer of ["selected-member-halo", "selected-member-pin"]) {
-        const calls = mocks.setFilter.mock.calls.filter(([id]) => id === layer);
-        expect(calls.at(-1)?.[1]).toEqual(["==", ["get", "memberIndex"], index]);
-      }
-    };
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss featured member" }));
     expectSelection(-1);
     fireEvent.click(screen.getByRole("button", { name: /Amina Researcher Sociology/ }));
     expectSelection(0);
     expect(mocks.addLayer.mock.calls.map(([layer]) => layer.id)).toEqual([
-      "community-member-pins", "selected-member-halo", "selected-member-pin",
+      "community-member-shadows", "community-member-pins", "selected-member-halo", "selected-member-pin",
     ]);
     fireEvent.click(screen.getByRole("button", { name: "Back to community" }));
     expectSelection(-1);
